@@ -3,7 +3,7 @@
 Skills gratuitas e de uso livre para agentes de código — extraídas de projetos
 reais, generalizadas para funcionar em qualquer repositório.
 
-**4 skills** · licença MIT · em construção ativa
+**8 skills** · licença MIT · em construção ativa
 
 ---
 
@@ -17,6 +17,10 @@ Se você está…
 | a um passo de declarar pronto um `.tex` ou de entregar um PDF a alguém | [`qa-compilacao-latex`](./qa-compilacao-latex/SKILL.md) |
 | com um backlog que não anda, não fecha ou acumula status congelado | [`backlog-tecnico`](./backlog-tecnico/SKILL.md) |
 | diante de um parecer de revisor externo e prestes a implementar o que ele pediu | [`calibracao-revisor-externo`](./calibracao-revisor-externo/SKILL.md) |
+| tomou uma decisão difícil de reverter e, num ano, ninguém vai lembrar por quê | [`adr-ptbr`](./adr-ptbr/SKILL.md) |
+| vai publicar um processo e precisa que ele seja auditável, não uma declaração de intenções | [`norma-processo-com-evidencia`](./norma-processo-com-evidencia/SKILL.md) |
+| vai retomar um projeto com um agente, ou delegar uma tarefa longa a ele | [`briefing-de-agente`](./briefing-de-agente/SKILL.md) |
+| vai citar uma norma e o número precisa se sustentar | [`citacao-normas-tecnicas`](./citacao-normas-tecnicas/SKILL.md) |
 
 ## O que é uma skill aqui
 
@@ -38,6 +42,10 @@ agentes que leem `SKILL.md` — não há nada específico de um host aqui.
 | [`qa-compilacao-latex`](./qa-compilacao-latex/SKILL.md) | você vai declarar pronta uma mudança em `.tex` ou entregar um PDF gerado por LaTeX | checklist de compilação, baseline de overfull, inspeção visual das páginas alteradas com `pdftoppm` e auditoria do PDF como artefato (texto extraído, metadados, outline) |
 | [`backlog-tecnico`](./backlog-tecnico/SKILL.md) | você vai escrever, revisar ou fechar item de backlog em projeto técnico, de código ou de redação | template de item com par **Gap × Verificação**, critério de prioridade, anti-padrões e rotina de fim de sessão |
 | [`calibracao-revisor-externo`](./calibracao-revisor-externo/SKILL.md) | chega um relatório de revisão (outra IA, colega, linter) e você está a um passo de implementar o que ele pediu | quatro padrões de erro de revisor, verificação da causa na fonte primária, medição da extensão real e livro de calibração por fonte |
+| [`adr-ptbr`](./adr-ptbr/SKILL.md) | você vai registrar, substituir ou contestar uma decisão de arquitetura | template de seis seções, regras de numeração e supersessão, os cinco campos que impedem a ADR de virar ata e checklist de qualidade |
+| [`norma-processo-com-evidencia`](./norma-processo-com-evidencia/SKILL.md) | você vai publicar, revisar ou auditar um processo com fases, gates e evidência | separação definição × execução, trilhas em vez de trilhos, requisitos com evidência de conformidade, versionamento e templates de ficha, gate e auditoria |
+| [`briefing-de-agente`](./briefing-de-agente/SKILL.md) | você vai escrever o arquivo de instruções de um projeto para agentes, ou delegar uma tarefa longa | documento de contexto datado e prompt de delegação em quatro blocos, com as regras contra contexto envelhecido e escopo ambíguo |
+| [`citacao-normas-tecnicas`](./citacao-normas-tecnicas/SKILL.md) | você vai citar norma, especificação ou código num texto técnico | três defeitos de citação (escopo, edição/emenda, valor da aplicação como regra), processo de verificação e ficha de citação normativa |
 
 ## Como usar
 
@@ -95,6 +103,10 @@ skills_gratis/
 ├── backlog-tecnico/SKILL.md
 ├── qa-compilacao-latex/SKILL.md
 ├── calibracao-revisor-externo/SKILL.md
+├── adr-ptbr/SKILL.md
+├── norma-processo-com-evidencia/SKILL.md
+├── briefing-de-agente/SKILL.md
+├── citacao-normas-tecnicas/SKILL.md
 ├── MODELO_SKILL.md                    # como escrever uma skill
 ├── RELATORIO_MODELOS_PARA_SKILLS.md   # catálogo de 25 candidatos
 ├── _fontes/                           # proveniência de cada skill
@@ -116,7 +128,7 @@ de cada um no [relatório de auditoria](./RELATORIO_MODELOS_PARA_SKILLS.md).
 | Sprint | Skills | Estado |
 |---|---|---|
 | S1 | `qa-compilacao-latex`, `calibracao-revisor-externo` | **publicado** |
-| S2 | `adr-ptbr`, `norma-processo-com-evidencia`, `briefing-de-agente`, `citacao-normas-tecnicas` | a fazer |
+| S2 | `adr-ptbr`, `norma-processo-com-evidencia`, `briefing-de-agente`, `citacao-normas-tecnicas` | **publicado** |
 | S3 | `sessao-autonoma-com-guardrails`, `registro-de-execucao`, `readme-de-ferramenta` | a fazer |
 | S4 | `orquestracao-multiagente-com-evidencia`, `auditoria-limpeza-disco`, `handoff-de-projeto` | a fazer |
 
