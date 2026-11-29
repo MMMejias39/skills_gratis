@@ -1,0 +1,176 @@
+---
+name: norma-processo-com-evidencia
+description: Como escrever ou auditar uma norma de processo com requisitos identificados e evidência de conformidade — separação entre definição e execução, trilhas em vez de trilhos, versionamento com efeito nos casos em andamento, e templates de ficha, gate e auditoria. Carregar ANTES de publicar um processo, ou antes de transformar um checklist solto em norma auditável.
+---
+
+# Norma de processo com evidência
+
+Revisado em: 2026-11-29
+
+Um processo descrito em prosa não é auditável — é intenção. O que o transforma em norma é uma decisão de forma: **cada requisito tem um identificador e uma evidência de conformidade**, e é a evidência que o auditor verifica. Requisito sem evidência verificável não entra na norma.
+
+**Escopo negativo:** esta skill trata de *definição e auditoria de processo*. Ela não define o conteúdo técnico de nenhuma fase, nem substitui as ferramentas de gestão usadas para operá-lo.
+
+## 1. Use quando / Não use quando
+
+- **Use quando** for definir, publicar ou revisar um processo que produz entrega com artefato e ponto de decisão.
+- **Use quando** alguém apresentar um checklist como se fosse o processo — e for preciso transformá-lo em norma.
+- **Não use** para tarefa pessoal sem artefato e sem gate: o custo da norma não se paga.
+- **Não use** para cronograma de projeto: norma é regra permanente, cronograma é plano datado.
+
+## 2. Entradas / pré-requisitos
+
+- As **fases** reais e o que entra e sai de cada uma.
+- Os **artefatos** que já existem hoje — inclusive os informais.
+- Os **pontos de decisão** onde alguém diz "pode seguir" ou "não pode".
+- Quem **decide** e quem **executa** em cada ponto. Se for a mesma pessoa, isso é um achado, não um detalhe.
+
+## 3. Duas camadas, dois donos
+
+O erro estrutural mais comum é misturar as duas num documento só.
+
+| | **Norma de processo** | **Norma de gerência** |
+|---|---|---|
+| Responde | Como o trabalho **deve** ser feito | Como o caso **está** andando |
+| Objeto | Fase, atividade, artefato, gate | Caso, atribuição, prazo, exceção |
+| Dono | Dono do processo | Gestor de fluxo |
+| Mutabilidade | Imutável após publicar — muda por versão | Livre dentro das regras da versão |
+| Frequência | Rara | Diária |
+
+**Princípio estruturante:** a definição é versionada; a execução referencia a versão. **Caso em andamento não muda de régua no meio do jogo.**
+
+## 4. Trilhas, não trilhos
+
+O processo não é um caminho único de onde sair é pecado. É trilha: caminho recomendado, com passagens alternativas declaradas. **O que não pode variar é a evidência e a decisão — não a ordem dos passos.**
+
+| Pode variar | Não pode variar |
+|---|---|
+| Ordem das atividades **dentro** da fase | Gate da fase e a decisão registrada nele |
+| Atividades em paralelo sem dependência de artefato | Evidência do artefato obrigatório |
+| Quem executa (papel → pessoa) | Segregação: executor ≠ aprovador do gate |
+| Prazo e prioridade, dentro da capacidade | Versão do processo aplicada ao caso |
+
+**Trilhas mínimas:** padrão (caso comum) · rápida (baixo risco, fases condensadas, gate único com justificativa) · complexa (alto risco, evidência reforçada) · regulada (parecer legal anexado ao gate).
+
+**Cinco regras:** a trilha é escolhida e registrada **na abertura**, não descoberta depois · mudar de trilha exige registro com motivo · trilha rápida dispensa etapas, **nunca** evidência ou decisão · desvio é permitido e registrado · desvio recorrente (3+ no trimestre) abre revisão do processo — o problema é o padrão, não a pessoa.
+
+## 5. Requisitos e evidência
+
+| ID | Requisito | Evidência de conformidade |
+|---|---|---|
+| **R-01** | Processo tem nome, objetivo, escopo (inclusive **o que não serve**) e dono | Ficha do processo publicada |
+| **R-02** | Versão publicada é imutável, datada e com hash | Registro de versão com autor e data |
+| **R-03** | Toda fase tem critério de entrada e saída verificáveis | Condição objetiva: "existe artefato X aprovado por Y" |
+| **R-04** | Toda atividade tem **papel** responsável, não pessoa | Campo `papel`; pessoa só na instância |
+| **R-05** | Todo artefato obrigatório tem formato, critério de aceite e evidência | Ficha do artefato |
+| **R-06** | Todo gate tem critérios verificáveis e decisões possíveis | Ficha do gate |
+| **R-07** | O aprovador do gate **não pode ser** o executor da fase | Validação de segregação |
+| **R-08** | Correção em versão publicada nunca edita: gera nova versão | Histórico imutável |
+| **R-09** | Mudança de gate, fase ou artefato obrigatório exige versão MAJOR e plano de transição | Registro de versão + plano |
+| **R-10** | Existe trilha padrão e ao menos uma alternativa com condição objetiva de uso; nenhuma dispensa gate, evidência ou segregação | Ficha da trilha |
+
+| ID | Requisito de gerência | Evidência |
+|---|---|---|
+| **G-01** | Todo caso tem dono e versão de processo desde a abertura | Campos preenchidos |
+| **G-02** | Nenhuma atividade conclui sem artefato e aceite registrado | Registro de aceite com autor e data |
+| **G-03** | Nenhum gate é cruzado sem decisão registrada (autor, data, justificativa) | Registro de decisão |
+| **G-04** | Todo bloqueio tem motivo categorizado, dono e prazo; vencido, escala em 2 níveis | Registro de exceção + log de escalonamento |
+| **G-05** | Entrada em fase obedece a critério **e** capacidade (WIP), não a data | Registro com verificação de WIP |
+| **G-06** | Mudança de versão não altera caso em andamento | Caso mantém a versão original |
+| **G-07** | Todo indicador tem dono, fórmula, fonte e período | Ficha do indicador |
+| **G-08** | Indicador que só sobe e nunca cai é revisado (contraprova obrigatória) | Registro de revisão |
+| **G-09** | Desvio de trilha é lido como sinal sobre o processo, não falha da pessoa | Ata mensal |
+
+## 6. Versionamento e efeito nos casos
+
+| Tipo | O que muda | Efeito nos casos em andamento |
+|---|---|---|
+| **MAJOR** | Gate, fase, artefato obrigatório | Permanecem na versão anterior até concluir |
+| **MINOR** | Atividade opcional, artefato não obrigatório | Podem migrar por decisão do dono do processo |
+| **PATCH** | Texto, prazo, responsável | Aplicação imediata, sem mudança de exigência |
+
+## 7. Não conformidades e cadência
+
+| Não conformidade | Gravidade |
+|---|---|
+| Versão editada depois de publicada | **Crítica** |
+| Atividade concluída sem evidência · gate sem decisão · executor aprovando o próprio gate | **Crítica** |
+| Checklist definido em código, fora da norma · gate sem aprovador distinto | **Alta** |
+| Artefato sem critério de aceite · fase sem limite de WIP e sem justificativa | **Média** |
+
+Crítica bloqueia publicação; as demais geram plano com prazo e responsável.
+
+**Cadência com pauta fixa:** diária 15 min (bloqueios) · semanal 45 min (fluxo, WIP) · mensal 60 min (qualidade, retrabalho) · trimestral 90 min (o padrão ainda faz sentido?). Cada uma com **saída registrada**.
+
+## 8. Preenchimento
+
+**Regra de ouro: se um campo não é usado em nenhuma decisão, indicador ou gate, ele não deve existir no formulário. Campo morto é burocracia.**
+
+- O formulário nasce do processo e mostra **só a atividade atual** — nunca 60 campos de uma vez.
+- O que o sistema já sabe vem preenchido e **marcado como herdado**; a pessoa confirma.
+- **Não perguntar duas vezes:** dado existente é reaproveitado.
+- Obrigatório é só o que a norma exige; o resto fica colapsado e opcional.
+- "Preencher depois" cria **pendência com dono e prazo** — não fica escondido em rascunho.
+- Evidência em **um clique**, com autor, data e hash automáticos.
+
+## 9. Templates
+
+**Ficha de processo**
+
+```markdown
+PROCESSO: <nome>   VERSÃO: <x.y.z>   VIGÊNCIA: <data>   STATUS: rascunho | publicado
+DONO: <papel>   APROVADO POR: <nome> em <data>
+OBJETIVO: <resultado esperado em uma frase>
+ESCOPO: serve para <...>; NÃO serve para <...>
+
+TRILHAS   | Trilha | Condição de uso | O que muda | Gates mantidos |
+FASES     | # | Fase | Critério de entrada | Critério de saída | WIP |
+ATIVIDADES| Atividade | Tipo | Papel | Saída | Critério de aceite | SLA |
+ARTEFATOS | Artefato | Atividade | Obrigatório | Formato | Evidência | Retenção |
+GATE      | Critérios | Evidências mínimas | Aprovador | Decisões possíveis |
+```
+
+**Ficha de caso**
+
+```markdown
+CASO: <código>   PROCESSO: <nome> v<x.y.z>   TRILHA: <escolhida na abertura>
+DONO: <pessoa>   PRAZO: <data>   FASE ATUAL: <nome>   ESTADO: ativo | bloqueado | em gate
+DESVIOS  | Data | De → Para | Motivo | Autor |
+BLOQUEIOS| Motivo (categoria) | Dono da resolução | Prazo | Escalonado para |
+```
+
+**Ata de gate**
+
+```markdown
+GATE: <fase> — CASO: <código> — VERSÃO: <x.y.z>
+APROVADOR: <nome/papel>   EXECUTOR DA FASE: <nome — distinto>
+CRITÉRIOS | Critério | Atendido | Evidência |
+DECISÃO: [ ] GO   [ ] NO-GO   [ ] GO condicional
+JUSTIFICATIVA: <obrigatória>   CONDIÇÕES: <o que, quem, até quando>
+```
+
+## 10. Anti-padrões — o que já custou tempo
+
+1. **Norma em prosa.** Sem identificador e evidência, ninguém audita — e cada leitor entende uma regra diferente.
+2. **Requisito sem evidência.** É opinião com número na frente.
+3. **Executor aprovando o próprio gate.** O gate deixa de existir; o que sobra é carimbo.
+4. **Editar a versão publicada.** Derruba a rastreabilidade de todos os casos que a referenciam.
+5. **Trilha que dispensa evidência.** "Rápida" vira "sem prova", e o processo perde a função.
+6. **Campo que ninguém usa.** Burocracia que ensina o time a preencher sem pensar.
+7. **Indicador sem dono ou sem fonte.** Vira número decorativo — e o que só sobe é o primeiro sinal.
+8. **Desvio tratado como falha da pessoa.** O time para de registrar desvio, e o processo deixa de aprender.
+
+## 11. Antes de declarar pronto
+
+1. Cada requisito tem **ID** e **evidência de conformidade** verificável.
+2. As duas camadas estão separadas, com **donos diferentes** declarados.
+3. O escopo diz explicitamente **para o que o processo não serve**.
+4. Toda fase tem critério de entrada e saída com condição objetiva.
+5. Existe ao menos uma trilha alternativa com condição de uso, e ela **não** dispensa gate, evidência ou segregação.
+6. O versionamento MAJOR/MINOR/PATCH está definido, com efeito declarado nos casos em andamento.
+7. A lista de não conformidades tem gravidade e tratamento.
+8. A cadência tem pauta e **saída registrada**.
+9. Nenhum campo do formulário é usado em zero decisões, indicadores ou gates.
+10. O checklist de auditoria é derivado dos requisitos — não uma lista paralela.
+
+> Skill irmã: `backlog-tecnico` — não conformidade vira item com par Gap/Verificação e prazo, não observação em ata.
