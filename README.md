@@ -141,6 +141,11 @@ Duas regras:
 Contribuição é bem-vinda no formato do [`MODELO_SKILL.md`](./MODELO_SKILL.md).
 Uma skill que não passe no checklist é mais útil como *issue* do que como PR.
 
+## Contribuidores
+
+Ver [`CONTRIBUTORS.md`](./CONTRIBUTORS.md) — o mantenedor e o agente que
+participou da auditoria do acervo, do molde de autoria e das primeiras skills.
+
 ## Licença
 
 MIT — use, copie, modifique e redistribua livremente. Ver [`LICENSE`](./LICENSE).
