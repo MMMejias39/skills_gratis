@@ -37,6 +37,8 @@ projeto — não precisa reiniciar nada além da sessão.
 |---|---|
 | [`redacao-tecnica`](./redacao-tecnica/SKILL.md) | Escrever ou revisar prosa e equacionamento num documento LaTeX longo e numerado (livro técnico, relatório, manual, tese) — numeração/citação de equações, figuras e tabelas, aspas, estrutura de capítulo, veracidade de referências, critério de elaboração de exercícios. |
 | [`backlog-tecnico`](./backlog-tecnico/SKILL.md) | Levantar, priorizar e fechar itens de backlog em qualquer projeto técnico (código ou redação) sem acumular status congelado nem aceitar achado de revisor externo sem verificar a causa. |
+| [`qa-compilacao-latex`](./qa-compilacao-latex/SKILL.md) | Verificar um documento LaTeX antes de entregar — compilação em passes suficientes, leitura correta do log (inclusive quando a codificação esconde o resultado), baseline de overfull, inspeção visual das páginas alteradas com `pdftoppm` e auditoria do PDF como artefato (texto extraído, metadados, outline). |
+| [`calibracao-revisor-externo`](./calibracao-revisor-externo/SKILL.md) | Consumir um relatório de revisão externa (outra IA, colega, linter) sem engolir o erro do revisor — quatro padrões de erro, verificação da causa na fonte primária, medição da extensão real e livro de calibração por fonte. |
 
 ## Documentos de método
 
@@ -61,7 +63,7 @@ O molde completo está em [`MODELO_SKILL.md`](./MODELO_SKILL.md).
 
 | Sprint | Skills | Estado |
 |---|---|---|
-| S1 | `qa-compilacao-latex`, `calibracao-revisor-externo` | a fazer |
+| S1 | `qa-compilacao-latex`, `calibracao-revisor-externo` | publicado |
 | S2 | `adr-ptbr`, `norma-processo-com-evidencia`, `briefing-de-agente`, `citacao-normas-tecnicas` | a fazer |
 | S3 | `sessao-autonoma-com-guardrails`, `registro-de-execucao`, `readme-de-ferramenta` | a fazer |
 | S4 | `orquestracao-multiagente-com-evidencia`, `auditoria-limpeza-disco`, `handoff-de-projeto` | a fazer |
