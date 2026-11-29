@@ -3,7 +3,7 @@
 Skills gratuitas e de uso livre para agentes de código — extraídas de projetos
 reais, generalizadas para funcionar em qualquer repositório.
 
-**11 skills** · licença MIT · em construção ativa
+**12 skills** · licença MIT · em construção ativa
 
 ---
 
@@ -24,6 +24,7 @@ Se você está…
 | vai deixar um agente trabalhando sozinho por horas | [`sessao-autonoma-com-guardrails`](./sessao-autonoma-com-guardrails/SKILL.md) |
 | acabou de apagar, mover ou reinstalar em massa e precisa da prova | [`registro-de-execucao`](./registro-de-execucao/SKILL.md) |
 | vai publicar uma ferramenta própria e não quer responder sempre a mesma pergunta | [`readme-de-ferramenta`](./readme-de-ferramenta/SKILL.md) |
+| vai desenhar vários agentes que decidem algo com consequência real | [`orquestracao-multiagente-com-evidencia`](./orquestracao-multiagente-com-evidencia/SKILL.md) |
 
 ## O que é uma skill aqui
 
@@ -52,6 +53,7 @@ agentes que leem `SKILL.md` — não há nada específico de um host aqui.
 | [`sessao-autonoma-com-guardrails`](./sessao-autonoma-com-guardrails/SKILL.md) | você vai deixar um agente trabalhando sem supervisão por horas | regra da fila já decidida, anatomia de item verificável, oito guardrails, diário de ciclo e a resposta a "como estamos?" em quatro itens |
 | [`registro-de-execucao`](./registro-de-execucao/SKILL.md) | uma ação irreversível já foi autorizada e executada | medição antes → depois com hora, o que saiu com "como repor", inventário do que ficou, verificação e reconciliação do ganho |
 | [`readme-de-ferramenta`](./readme-de-ferramenta/SKILL.md) | você vai publicar ou revisar o README de uma CLI, script ou projeto de hardware | estrutura mínima, dois templates (software e hardware) e as duas seções que quase todo README não tem: problemas comuns e limitações |
+| [`orquestracao-multiagente-com-evidencia`](./orquestracao-multiagente-com-evidencia/SKILL.md) | você vai desenhar um fluxo de vários agentes que produz decisão com consequência | os dez guardrails contra alucinação, contrato de adaptador com evidência literal, score aberto e ciclo de validação com especialista humano |
 
 ## Como usar
 
@@ -116,6 +118,7 @@ skills_gratis/
 ├── sessao-autonoma-com-guardrails/SKILL.md
 ├── registro-de-execucao/SKILL.md
 ├── readme-de-ferramenta/SKILL.md
+├── orquestracao-multiagente-com-evidencia/SKILL.md
 ├── MODELO_SKILL.md                    # como escrever uma skill
 ├── RELATORIO_MODELOS_PARA_SKILLS.md   # catálogo de 25 candidatos
 ├── _fontes/                           # proveniência de cada skill
@@ -139,7 +142,7 @@ de cada um no [relatório de auditoria](./RELATORIO_MODELOS_PARA_SKILLS.md).
 | S1 | `qa-compilacao-latex`, `calibracao-revisor-externo` | **publicado** |
 | S2 | `adr-ptbr`, `norma-processo-com-evidencia`, `briefing-de-agente`, `citacao-normas-tecnicas` | **publicado** |
 | S3 | `sessao-autonoma-com-guardrails`, `registro-de-execucao`, `readme-de-ferramenta` | **publicado** |
-| S4 | `orquestracao-multiagente-com-evidencia`, `auditoria-limpeza-disco`, `handoff-de-projeto` | a fazer |
+| S4 | `orquestracao-multiagente-com-evidencia` **publicado**, `auditoria-limpeza-disco` a fazer | em andamento (1 de 2) |
 
 ## Origem
 
