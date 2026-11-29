@@ -1,16 +1,43 @@
 # skills_gratis
 
-Coleção de [skills do Claude Code](https://docs.claude.com/en/docs/claude-code/overview)
-gratuitas e de uso livre — extraídas de projetos reais, generalizadas para
-funcionar em qualquer repositório, não só no projeto de origem.
+Skills gratuitas e de uso livre para agentes de código — extraídas de projetos
+reais, generalizadas para funcionar em qualquer repositório.
+
+**4 skills** · licença MIT · em construção ativa
+
+---
+
+## Comece por aqui
+
+Se você está…
+
+| Situação | Skill |
+|---|---|
+| escrevendo ou revisando prosa, equação, figura ou referência num documento LaTeX longo | [`redacao-tecnica`](./redacao-tecnica/SKILL.md) |
+| a um passo de declarar pronto um `.tex` ou de entregar um PDF a alguém | [`qa-compilacao-latex`](./qa-compilacao-latex/SKILL.md) |
+| com um backlog que não anda, não fecha ou acumula status congelado | [`backlog-tecnico`](./backlog-tecnico/SKILL.md) |
+| diante de um parecer de revisor externo e prestes a implementar o que ele pediu | [`calibracao-revisor-externo`](./calibracao-revisor-externo/SKILL.md) |
 
 ## O que é uma skill aqui
 
-Cada pasta é uma skill independente no formato padrão de skills (um
-`SKILL.md` com frontmatter `name`/`description` e o corpo em Markdown com as
-instruções). A `description` é o que o agente usa para decidir quando carregar
-a skill sozinho — escreva a sua tarefa normalmente e ele carrega a skill certa
-quando o contexto bate.
+Cada pasta é uma skill independente no formato padrão: um `SKILL.md` com
+frontmatter `name`/`description` e o corpo em Markdown com as instruções. A
+`description` é o que o agente usa para decidir quando carregar a skill sozinho
+— escreva a sua tarefa normalmente e ele carrega a skill certa quando o
+contexto bate.
+
+O formato é o mesmo adotado pelo
+[Claude Code](https://docs.claude.com/en/docs/claude-code/overview) e por outros
+agentes que leem `SKILL.md` — não há nada específico de um host aqui.
+
+## Skills disponíveis
+
+| Skill | Carrega quando… | Entrega |
+|---|---|---|
+| [`redacao-tecnica`](./redacao-tecnica/SKILL.md) | você escreve ou revisa prosa e equacionamento num documento LaTeX longo e numerado (livro, relatório, manual, tese) | convenções de numeração e citação de equações, figuras e tabelas, aspas, estrutura de capítulo, veracidade de referências e critérios de exercício |
+| [`qa-compilacao-latex`](./qa-compilacao-latex/SKILL.md) | você vai declarar pronta uma mudança em `.tex` ou entregar um PDF gerado por LaTeX | checklist de compilação, baseline de overfull, inspeção visual das páginas alteradas com `pdftoppm` e auditoria do PDF como artefato (texto extraído, metadados, outline) |
+| [`backlog-tecnico`](./backlog-tecnico/SKILL.md) | você vai escrever, revisar ou fechar item de backlog em projeto técnico, de código ou de redação | template de item com par **Gap × Verificação**, critério de prioridade, anti-padrões e rotina de fim de sessão |
+| [`calibracao-revisor-externo`](./calibracao-revisor-externo/SKILL.md) | chega um relatório de revisão (outra IA, colega, linter) e você está a um passo de implementar o que ele pediu | quatro padrões de erro de revisor, verificação da causa na fonte primária, medição da extensão real e livro de calibração por fonte |
 
 ## Como usar
 
@@ -28,24 +55,8 @@ Ou, se preferir manter só um clone deste repositório e linkar:
 ln -s /caminho/para/skills_gratis/<nome-da-skill> .claude/skills/<nome-da-skill>
 ```
 
-A skill fica disponível na próxima vez que o Claude Code listar as skills do
+A skill fica disponível na próxima vez que o agente listar as skills do
 projeto — não precisa reiniciar nada além da sessão.
-
-## Skills disponíveis
-
-| Skill | Para quê |
-|---|---|
-| [`redacao-tecnica`](./redacao-tecnica/SKILL.md) | Escrever ou revisar prosa e equacionamento num documento LaTeX longo e numerado (livro técnico, relatório, manual, tese) — numeração/citação de equações, figuras e tabelas, aspas, estrutura de capítulo, veracidade de referências, critério de elaboração de exercícios. |
-| [`backlog-tecnico`](./backlog-tecnico/SKILL.md) | Levantar, priorizar e fechar itens de backlog em qualquer projeto técnico (código ou redação) sem acumular status congelado nem aceitar achado de revisor externo sem verificar a causa. |
-| [`qa-compilacao-latex`](./qa-compilacao-latex/SKILL.md) | Verificar um documento LaTeX antes de entregar — compilação em passes suficientes, leitura correta do log (inclusive quando a codificação esconde o resultado), baseline de overfull, inspeção visual das páginas alteradas com `pdftoppm` e auditoria do PDF como artefato (texto extraído, metadados, outline). |
-| [`calibracao-revisor-externo`](./calibracao-revisor-externo/SKILL.md) | Consumir um relatório de revisão externa (outra IA, colega, linter) sem engolir o erro do revisor — quatro padrões de erro, verificação da causa na fonte primária, medição da extensão real e livro de calibração por fonte. |
-
-## Documentos de método
-
-| Arquivo | O que é |
-|---|---|
-| [`MODELO_SKILL.md`](./MODELO_SKILL.md) | Molde de autoria: como escrever uma skill que não vire ensaio. Frontmatter, sete regras de autoria, template literal, anti-padrões e checklist final. |
-| [`RELATORIO_MODELOS_PARA_SKILLS.md`](./RELATORIO_MODELOS_PARA_SKILLS.md) | Auditoria de um acervo pessoal: 25 modelos que viraram candidatos a skill, com origem, fusões necessárias, riscos e ordem de execução. Serve de roteiro para quem quiser auditar o próprio acervo. |
 
 ## O que faz uma skill funcionar
 
@@ -55,29 +66,70 @@ O tripé que separa uma skill de um texto solto:
 2. **Anti-padrões numerados** — cada um com a consequência concreta que já causou.
 3. **Checklist final executável** — comando ou observável, nunca "revise com atenção".
 
-E a regra que sustenta as três: **toda regra carrega a falha que a motivou**. Regra sem o porquê é opinião.
+E a regra que sustenta as três: **toda regra carrega a falha que a motivou**.
+Regra sem o porquê é opinião.
 
-O molde completo está em [`MODELO_SKILL.md`](./MODELO_SKILL.md).
+## Qualidade
 
-## Plano
+Toda skill daqui passa pelo mesmo checklist antes de ser publicada. Os itens
+que mais mudam o resultado:
+
+- frontmatter só com `name` e `description`, e a `description` termina em
+  **`Carregar ANTES de …, ou antes de …`** com duas ações concretas — é o que
+  faz o agente carregar a skill na hora certa;
+- seções **"Use quando / Não use quando"** e **"Entradas / pré-requisitos"**,
+  para o agente decidir sem reler a `description`;
+- pelo menos um template literal, pelo menos três anti-padrões com consequência
+  e um checklist final só com comandos e observáveis;
+- nenhum caminho absoluto, nome de projeto de origem ou dado de terceiro no
+  texto.
+
+O molde completo, com os onze itens, está em
+[`MODELO_SKILL.md`](./MODELO_SKILL.md).
+
+## Estrutura
+
+```
+skills_gratis/
+├── redacao-tecnica/SKILL.md
+├── backlog-tecnico/SKILL.md
+├── qa-compilacao-latex/SKILL.md
+├── calibracao-revisor-externo/SKILL.md
+├── MODELO_SKILL.md                    # como escrever uma skill
+├── RELATORIO_MODELOS_PARA_SKILLS.md   # catálogo de 25 candidatos
+├── _fontes/                           # proveniência de cada skill
+└── LICENSE
+```
+
+## Documentos de método
+
+| Arquivo | O que é |
+|---|---|
+| [`MODELO_SKILL.md`](./MODELO_SKILL.md) | Molde de autoria: frontmatter, sete regras, template literal, anti-padrões e checklist executável. |
+| [`RELATORIO_MODELOS_PARA_SKILLS.md`](./RELATORIO_MODELOS_PARA_SKILLS.md) | Auditoria de um acervo pessoal: 25 modelos que viraram candidatos a skill, com origem, fusões necessárias, riscos e ordem de execução. Serve de roteiro para quem quiser auditar o próprio acervo. |
+
+## Roadmap
+
+O catálogo tem 25 candidatos; estes são os próximos. Detalhe de origem e nota
+de cada um no [relatório de auditoria](./RELATORIO_MODELOS_PARA_SKILLS.md).
 
 | Sprint | Skills | Estado |
 |---|---|---|
-| S1 | `qa-compilacao-latex`, `calibracao-revisor-externo` | publicado |
+| S1 | `qa-compilacao-latex`, `calibracao-revisor-externo` | **publicado** |
 | S2 | `adr-ptbr`, `norma-processo-com-evidencia`, `briefing-de-agente`, `citacao-normas-tecnicas` | a fazer |
 | S3 | `sessao-autonoma-com-guardrails`, `registro-de-execucao`, `readme-de-ferramenta` | a fazer |
 | S4 | `orquestracao-multiagente-com-evidencia`, `auditoria-limpeza-disco`, `handoff-de-projeto` | a fazer |
 
-O catálogo completo, com origem e nota de cada candidato, está no
-[relatório de auditoria](./RELATORIO_MODELOS_PARA_SKILLS.md).
-
 ## Origem
 
-As skills daqui nasceram como convenções documentadas ao longo de várias
-sessões de trabalho em projetos reais — um livro/coleção técnica em LaTeX com
+As skills daqui nasceram como convenções documentadas ao longo de várias sessões
+de trabalho em projetos reais — um livro/coleção técnica em LaTeX com
 implementações de referência em código, entre outros — e foram generalizadas
 aqui, sem os nomes e detalhes específicos daqueles projetos, para serem
 reaproveitadas em qualquer outro.
+
+A `_fontes/` guarda a proveniência de cada skill: de onde veio e o que foi
+retirado na generalização.
 
 ## Contribuindo
 
@@ -85,6 +137,9 @@ Duas regras:
 
 - **Só conteúdo autoral.** Nada copiado de repositório de terceiro sem licença compatível.
 - **Só método, não domínio.** Skills que descrevem operação de empresa, cliente ou contrato não entram aqui — publicar o método serve a todos; publicar o domínio expõe terceiros.
+
+Contribuição é bem-vinda no formato do [`MODELO_SKILL.md`](./MODELO_SKILL.md).
+Uma skill que não passe no checklist é mais útil como *issue* do que como PR.
 
 ## Licença
 
