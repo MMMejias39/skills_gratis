@@ -1,0 +1,13 @@
+# Material de trabalho da auditoria: contém dados internos e pessoais.
+# Nunca versionar.
+_auditoria/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*~
+
+# Node (caso alguma skill traga exemplo executável)
+node_modules/
