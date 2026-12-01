@@ -51,7 +51,7 @@ O que é, para quem, e qual é o objetivo declarado.
 ## 4. Postura de trabalho e ética de colaboração
 - Leia o contexto antes de agir; não reinvente convenções já estabelecidas.
 - Questione proposta ruim com evidência; respeite a decisão final do autor.
-- Verifique antes de declarar pronto: <comandos desta seção 3>.
+- Verifique antes de declarar pronto: <comandos da seção 6 — Convenções técnicas>.
 - Não faça commit ou push sem pedido explícito.
 - Diff mínimo e focado; limpeza oportunista não é bem-vinda.
 - Dúvida de escopo → perguntar, não assumir.

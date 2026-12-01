@@ -7,9 +7,9 @@ description: Ficha de avaliação e decisão para uma dependência open source �
 
 Revisado em: 2026-11-30
 
-Estas regras vêm da leitura de duas ferramentas de terceiros que estavam prestes a virar base de produto: um framework que nunca publicou 1.0 e cujo guia de instalação apontava para um config de exemplo sem uma seção obrigatória — o processo morria no import, antes da primeira chamada ao modelo, e o example que funcionava era outro arquivo; uma camada de tools remotas que falhava ao conectar, era logada e engolida, de modo que a integração seguia com menos capacidade do que aquela com que foi dimensionada; um checkout cujo remote principal era o próprio fork, o que tornava a pergunta "quanto estamos à frente do upstream" literalmente irrespondível; e uma rotina de setup que se oferecia para instalar runtime, gerenciador de pacotes e engines alheias ao projeto. O tema comum: **decisão tomada sobre o README, não sobre o artefato**.
+Estas regras vêm da leitura de duas ferramentas de terceiros que estavam prestes a virar base de produto: um framework `0.x` e uma CLI local de análise. Os quatro quase-acidentes que as motivaram: o config de exemplo sem seção obrigatória, que matava o import, e a camada de tools que falhava calada — ambos tratados em `configuracao-de-agente-com-falha-fechada`; um checkout cujo remote principal era o próprio fork, tornando "quanto estamos à frente do upstream" irrespondível; e uma rotina de setup que se oferecia para instalar runtime, gerenciador de pacotes e engines alheias ao projeto. O tema comum: **decisão tomada sobre o README, não sobre o artefato**.
 
-**Escopo negativo:** esta skill cobre *avaliar e decidir* sobre uma dependência. Não cobre revisão de qualidade interna do código, benchmark de desempenho, redação de README nem assessoria jurídica. Para registrar o veredito no formato de decisão da casa, use `adr-ptbr` — carregue junto ao preencher a ficha. Para transformar achados em trabalho, `backlog-tecnico`.
+**Escopo negativo:** esta skill cobre *avaliar e decidir* sobre uma dependência. Não cobre revisão de qualidade interna do código, benchmark de desempenho, redação de README nem assessoria jurídica; o desenho de config fechado fica em `configuracao-de-agente-com-falha-fechada`. Para registrar o veredito no formato de decisão da casa, use `adr-ptbr` — carregue junto ao preencher a ficha. Para transformar achados em trabalho, `backlog-tecnico`.
 
 ## 1. Use quando / Não use quando
 
@@ -22,7 +22,7 @@ Estas regras vêm da leitura de duas ferramentas de terceiros que estavam preste
 ## 2. Entradas / pré-requisitos
 
 - **A necessidade escrita em uma frase, com o que a peça tem de fazer.** Sem isso a avaliação vira "essa ferramenta é boa", que não decide nada.
-- **Acesso de leitura ao repositório e ao registro de pacotes** — clone raso basta; o que não dá para inspecionar não entra na ficha.
+- **Acesso de leitura ao repositório e ao registro de pacotes** — clone com histórico, não `--depth 1`; o que não dá para inspecionar não entra na ficha. Clone raso quebra a medição: com `--depth 1`, a contagem lê um único commit, `git describe --tags` responde `No names found` quando não há tag alcançável no histórico — repositório sem tag ou HEAD depois da última —, e `git diff <upstream>...HEAD` falha por falta de merge-base. Se o clone já nasceu raso, `git fetch --unshallow --tags` a partir de um remote com histórico completo; se `git rev-parse --is-shallow-repository` continuar `true`, re-clone do upstream completo antes de medir.
 - **Um ambiente descartável** (container ou VM) para exercer instalação e primeiro uso. Avaliação que só leu README não autoriza adoção.
 - **Um lugar durável para a ficha**, versionado junto do projeto. Ficha em conversa ou em memória de sessão se perde e a decisão é refeita do zero.
 - Se faltar o ambiente descartável, o item entra como **não exercitado** e a conclusão para em "adotar com pin", nunca em "adotar".
@@ -44,9 +44,9 @@ Estas regras vêm da leitura de duas ferramentas de terceiros que estavam preste
 
 ## 5. Superfície de integração: o contrato que você vai acoplar
 
-- **Exercite o caminho documentado numa instalação limpa antes de estimar esforço.** O guia apontava um example de config sem a seção obrigatória; o processo morria no import do módulo, e a correção era copiar outro example que só existia dentro do repositório. O caminho que a documentação aponta não é necessariamente o que funciona.
+- **Exercite o caminho documentado numa instalação limpa antes de estimar esforço.** O caminho que a documentação aponta não é necessariamente o que funciona: no caso de origem, o example do guia morreu no import e o que funcionava era outro arquivo. A mecânica do conserto está em `configuracao-de-agente-com-falha-fechada`; aqui o que se registra é que o caminho foi exercitado e onde falhou.
 - **Conte os pontos de acoplamento com nome e arquivo:** entry points, schema de configuração, formato de entrada e saída, mecanismo de extensão, e diretórios que o próprio projeto rotula como experimentais. Superfície marcada como experimental e sem cobertura contava como estável no dimensionamento — é dívida herdada no primeiro dia.
-- **Capacidade opcional que falha em silêncio não é capacidade.** A camada de tools remotas não conectou, o log registrou, o processo engoliu e o agente seguiu sem ela. Dimensione só o que falha barulhento; exija código de saída diferente de zero para subsistema declarado obrigatório.
+- **Capacidade que falha em silêncio não entra no dimensionamento.** A camada de tools remotas não conectou, o log registrou, o processo engoliu e o agente seguiu sem ela. Critério único para os dois casos: subsistema declarado obrigatório que não sobe derruba o processo com código de saída diferente de zero; capacidade opcional que não sobe é contada no resumo de boot e não pode ser usada para dimensionar o escopo. A regra de falha fechada está em `configuracao-de-agente-com-falha-fechada`.
 - **Separe o que é fonte do que é gerado.** Saídas ignoradas pelo versionamento (catálogo, skill empacotado, JSON de conformidade) são regeneradas e sobrescrevem edição manual. O comando de regeneração é pré-requisito da avaliação, não descoberta da primeira crise.
 - **Declare o que não foi exercitado.** Toda afirmação que veio do README e não do uso entra na ficha na coluna "não exercitado" — a diferença entre as duas colunas é o risco que você está aceitando.
 
@@ -120,7 +120,7 @@ Estas regras vêm da leitura de duas ferramentas de terceiros que estavam preste
 ## Avaliação de dependência — CLI de análise estática — 2026-11-30
 - Necessidade: inspecionar binários de terceiros sem código, com laudo citável.
 - Versão avaliada: tag 2.4.1 · commit 9f3c1ab · release 2026-09-08 · exercitado: nenhum
-- Pin proposto: 2.4.1 · lockfile package-lock.json · hash <hash>
+- Pin proposto: 2.4.1 · lockfile package-lock.json · hash 8f14e45fceea
 - Licença: principal MIT (distribuir com aviso); 5 módulos de terceiros não inicializados — licença pendente, bloqueia vendorização
 - Manutenção: 2 releases em 12 meses · mais de cem commits à frente da última
 - Upstream: não configurado → divergência desconhecida · último conserto relevante: após a tag
@@ -139,7 +139,7 @@ Estas regras vêm da leitura de duas ferramentas de terceiros que estavam preste
 1. **Avaliar o repositório e não a versão.** A decisão passa a valer para código que nunca foi publicado: o comportamento descrito não está na release que será instalada, e ninguém descobre até o bug aparecer em produção.
 2. **Usar contagem de commits como sinal de saúde.** Com o remote apontando para o próprio fork, a métrica comparou o fork consigo mesmo e deu zero; a conclusão saiu de um número que não media o upstream.
 3. **Ler só o `LICENSE` da raiz.** Submódulos, dependências vendorizadas e binários embarcados trazem termos próprios — um invólucro aberto sobre engine comercial embarca a restrição junto, e a descoberta acontece na revisão de distribuição.
-4. **Estimar a integração pelo README.** O caminho documentado pode não ser o que funciona: um example sem a seção obrigatória derrubou o processo no import, e o conserto era um segundo example que só existia no repositório.
+4. **Estimar a integração pelo README.** O caminho documentado pode não ser o que funciona: no caso de origem, o example do guia derrubou o processo no import e o conserto era um segundo arquivo que só existia no repositório — o esforço foi cotado sobre um caminho que nunca rodou.
 5. **Dimensionar contando com capacidade que falha calada.** A camada opcional não conectou, o log registrou e o processo seguiu: a integração foi planejada sobre tools que nunca carregaram.
 6. **Forkar antes de configurar o upstream.** Sem remote de referência a divergência é desconhecida para sempre; o custo de rebase é estimado no escuro e o fork envelhece sem ninguém notar.
 7. **Deixar o instalador da dependência administrar o host.** Runtime, gerenciador de pacotes e engines instalados por rotina de terceiro viram estado invisível: a máquina de outra pessoa não reproduz a sua.
@@ -148,13 +148,13 @@ Estas regras vêm da leitura de duas ferramentas de terceiros que estavam preste
 ## 11. Antes de declarar pronto
 
 1. A ficha existe versionada no repositório e `grep -n '<' <ficha>` sai vazio — nenhum placeholder sobrou.
-2. `git log -1 --format='%H %cs'` e `git describe --tags` transcritos na ficha, dizendo qual dos dois foi exercitado.
-3. `git remote -v` mostra o upstream além do fork; `git rev-list --left-right --count <upstream>/<branch>...HEAD` registrado com a data da leitura.
-4. Varredura de licença na closure: `find <árvore> -maxdepth 3 \( -iname 'LICEN*' -o -iname 'COPYING*' \)` — uma linha na tabela por componente, incluindo submódulos não inicializados e binários embarcados.
+2. `git log -1 --format='%H %cs'` e `git describe --tags` transcritos na ficha, dizendo qual dos dois foi exercitado — o `describe` só vale com o histórico completo verificado no item 3.
+3. `git remote -v` mostra o upstream além do fork; com o clone não raso (`git rev-parse --is-shallow-repository` = `false`), `git fetch <upstream> --tags` e `git rev-list --left-right --count <upstream>/<branch>...HEAD` registrado com a data da leitura.
+4. Varredura de licença na closure: `find <árvore> -maxdepth 3 \( -iname 'LICEN*' -o -iname 'COPYING*' \)` — uma linha na tabela por componente, incluindo os binários embarcados com o termo que os acompanha. O `find` só vê o que está no disco: submódulo não inicializado tem diretório vazio e nenhuma licença visível, então enumere com `git submodule status` (as linhas que começam com `-`) e confira `git config -f .gitmodules --get-regexp 'submodule\..*\.path'`, marcando cada um como licença pendente.
 5. Instalação em ambiente descartável, com marcador de tempo criado antes: `find <home> -newer <marcador> -not -path '<prefixo do projeto>*'` sai vazio — nada foi escrito fora do prefixo.
-6. O primeiro uso documentado passa sem passo não documentado; cada capacidade opcional indisponível produz exit code diferente de zero.
-7. `git diff <upstream>...HEAD --stat` mostra patch apenas em fonte, nunca em diretório gerado — ou o comando de regeneração reproduz o patch com um passo registrado.
+6. O primeiro uso documentado passa sem passo não documentado; subsistema declarado obrigatório indisponível sai com código diferente de zero; capacidade opcional indisponível aparece contada no resumo de boot — nenhuma das duas falha em silêncio.
+7. `git diff <upstream>...HEAD --stat` mostra patch apenas em fonte e nunca em diretório gerado — o merge-base exige o histórico completo do item 3; ou o comando de regeneração reproduz o patch com um passo registrado.
 8. O pin está na ficha como versão exata mais hash do lockfile, e não como intervalo.
 9. A ficha termina em veredito explícito, data de revisão e a condição observável que reabre a decisão.
 
-> Skill irmã: `adr-ptbr` para o registro formal da decisão, `backlog-tecnico` para o trabalho que a avaliação abriu. Nada de instalar, forkar ou vendorizar por conta própria: a ficha propõe, quem pediu decide.
+> Skills irmãs: `adr-ptbr` para o registro formal da decisão, `backlog-tecnico` para o trabalho que a avaliação abriu, `configuracao-de-agente-com-falha-fechada` para a mecânica de config fechado, segredos e falha silenciosa. Nada de instalar, forkar ou vendorizar por conta própria: a ficha propõe, quem pediu decide.

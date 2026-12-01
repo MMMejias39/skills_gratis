@@ -5,7 +5,9 @@ description: Como tratar achados de um revisor externo (outra IA, outra pessoa, 
 
 # Calibração de revisor externo
 
-Revisado em: 2026-11-29
+Revisado em: 2026-11-30
+
+Estas regras vêm de sessões de revisão de um projeto privado de documentação técnica, em que pareceres de outro modelo, de pessoas e de linters foram conferidos um a um na fonte primária. A falha que as motivou foi aceitar uma correção de revisor que atacava o sintoma e errava a causa: o custo só apareceu depois, dentro do artefato, com a autoridade de "alguém revisou".
 
 Um revisor externo — outro modelo de IA, um colega, uma ferramenta de lint — é um **ponto de partida**, nunca um **escopo fechado**. A diferença entre os dois é uma verificação na fonte primária antes de agir.
 
@@ -24,6 +26,8 @@ Um revisor externo — outro modelo de IA, um colega, uma ferramenta de lint —
 - Acesso à fonte primária que ele cita ou pressupõe: o arquivo, a norma, a especificação, a documentação da dependência.
 - Meio de reproduzir o sintoma: comando, teste, trecho, página.
 
+Se faltar o **relatório original**, peça a citação literal a quem o encaminhou: um resumo perde justamente o trecho que seria conferido. Se faltar **acesso à fonte primária**, o achado fica **inconclusivo** — registre-o assim (seção 6) e não implemente; pedir acesso é parte do trabalho, adivinhar não é.
+
 ## 3. Regra central
 
 **Verifique a causa, não só o sintoma — e verifique antes de implementar, nunca depois.**
@@ -39,7 +43,7 @@ Calibrar a expectativa por tipo de achado diz onde gastar verificação.
 | **Acerta o sintoma, erra a causa** | A correção proposta ataca o lugar errado. Exemplo real: recomendou reforçar a codificação de entrada para um problema de ligaduras — os pacotes já estavam no preâmbulo, a causa era outro pacote ausente. | Aceitar resolve o sintoma superficialmente e mascara o defeito de fundo. Achado só fecha com causa demonstrável. |
 | **Subestima a extensão** | Encontra **uma** instância real e não faz varredura. | Rodar a varredura da mesma classe antes de fechar; a extensão relatada quase sempre difere da real. |
 | **Falso positivo** | Aponta problema inexistente — falta de contexto: convenção do projeto, decisão deliberada anterior, diferença de versão. | Confirmar na fonte primária antes de "corrigir" o que já estava certo. Custa uma consulta; implementar custa retrabalho. |
-| **Achado normativo/factual** | Cita norma, especificação ou fato externo verificável. É o caso mais confiável — **se** a citação for primária. | Conferir a citação, não só o nome da norma: versão vigente, escopo, emenda. |
+| **Achado normativo/factual** | Cita norma, especificação ou fato externo verificável. É o caso mais confiável — **se** a citação for primária. | Decisão de calibração: com fonte primária, é o tipo que menos verificação exige. Para conferir a citação em si, carregue `citacao-normas-tecnicas` — a verificação completa mora lá. |
 
 **Não calibre por marca, calibre por tipo de achado.** Um revisor fraco acerta em norma e erra em causa raiz; o inverso também acontece. A calibração é por classe, e é isso que o livro da seção 6 registra.
 
@@ -56,9 +60,14 @@ Calibrar a expectativa por tipo de achado diz onde gastar verificação.
 
 O que converte esta skill de princípio em instrumento: uma tabela acumulada, por fonte, que diz **quanto confiar naquele tipo de achado**. Ela se atualiza a cada achado verificado — inclusive quando o revisor acerta.
 
+O livro mora num **arquivo único e versionado do projeto**, não no chat nem na memória do agente:
+
+- `calibracao-revisores.md` na raiz do repositório (ou no diretório de docs do projeto, se já houver um).
+- Se o arquivo não existir, crie-o com o cabeçalho da tabela e a primeira linha verificada; a próxima sessão encontra e continua.
+
 Regras de uso:
 
-- **Uma linha por par (fonte, tipo de achado)** — não uma linha por relatório.
+- **Uma linha por par (fonte, tipo de achado)** — não uma linha por relatório. Relatório é evento datado; calibração é taxa por classe, e só a taxa decide quanta verificação dar ao próximo achado daquele tipo.
 - **Só entra o que foi verificado na fonte primária.** Achado não conferido não calibra nada.
 - **"Verificado em" com data** — calibração envelhece junto com o modelo e com a ferramenta.
 - **Divergência é informação, não erro:** dois revisores apontando coisas diferentes sobre o mesmo código também é calibração.
@@ -81,9 +90,9 @@ Regras de uso:
 ## Livro de calibração
 | Fonte | Tipo de achado | Acertou | Errou | Calibração (confiança) | Verificado em |
 |---|---|---|---|---|---|
-| <fonte> | sintoma + causa | 3 | 1 | alta em sintoma, baixa em causa — verificar causa sempre | AAAA-MM-DD |
-| <fonte> | normativo | 2 | 0 | alta: citação primária confere 2/2 | AAAA-MM-DD |
-| <fonte> | extensão | 0 | 2 | baixa: subestima; varrer sempre por conta própria | AAAA-MM-DD |
+| <fonte> | sintoma + causa | <n> | <n> | <alta em sintoma, baixa em causa — verificar causa sempre> | AAAA-MM-DD |
+| <fonte> | normativo | <n> | <n> | <alta: citação primária confere nas verificações feitas> | AAAA-MM-DD |
+| <fonte> | extensão | <n> | <n> | <baixa: subestima; varrer sempre por conta própria> | AAAA-MM-DD |
 ```
 
 ## 8. Anti-padrões — o que já custou tempo
@@ -91,7 +100,7 @@ Regras de uso:
 1. **Implementar a correção sugerida sem reproduzir o sintoma.** É o erro que o revisor cometeria, agora com sua assinatura.
 2. **Fechar "1 ocorrência corrigida" sem varredura da classe.** O resto do problema fica pendente e invisível.
 3. **Descartar achado por desconfiança da fonte.** Confiança é por tipo de achado; descartar sem verificar é o mesmo erro ao contrário.
-4. **Tratar citação de norma como prova.** Nome de norma não é versão vigente; escopo e emenda mudam o veredito.
+4. **Reconferir a citação normativa de memória, dentro desta skill.** A verificação de citação é de `citacao-normas-tecnicas` — carregue-a; a segunda versão da regra, escrita aqui, ficou mais pobre e tende a divergir da primeira.
 5. **Não registrar a calibração.** A mesma verificação cara volta na sessão seguinte, e a confiança na fonte nunca melhora.
 6. **Colar o texto do revisor no backlog.** "Corrigir X apontado na revisão" não tem Gap nem Verificação — não é item executável.
 7. **Confundir "o revisor concordou comigo" com "está certo".** Concordância não é verificação.
@@ -102,7 +111,7 @@ Regras de uso:
 2. Todo achado confirmado tem **causa verificável** com `arquivo:linha` ou citação primária — não uma explicação.
 3. A **varredura da classe** foi rodada e o número de ocorrências reais está no registro.
 4. O veredito diz explicitamente se a causa do revisor se confirmou, se era **outra** causa, ou se é falso positivo.
-5. O **livro de calibração** foi atualizado com data.
+5. O **livro de calibração** foi atualizado com data, no arquivo definido na seção 6.
 6. Nada foi encaminhado ao backlog sem o par Gap/Verificação.
 
-> Skill irmã: `backlog-tecnico` — todo achado confirmado entra lá como item com par Gap/Verificação, nunca como a frase do revisor.
+> Skills irmãs: `backlog-tecnico` — todo achado confirmado entra lá como item com par Gap/Verificação, nunca como a frase do revisor. `citacao-normas-tecnicas` — carregue ao conferir um achado normativo; a verificação de escopo, edição e emenda está lá, não aqui.

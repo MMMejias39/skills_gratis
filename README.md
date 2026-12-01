@@ -109,8 +109,11 @@ Regra sem o porquê é opinião.
 
 ## Qualidade
 
-Toda skill daqui passa pelo mesmo checklist antes de ser publicada. Os itens
-que mais mudam o resultado:
+Toda skill daqui passa pelo mesmo checklist antes de ser publicada. O critério
+é binário: **nota 10/10 em auditoria independente** (os dez critérios do
+`MODELO_SKILL.md`) — nenhuma skill é publicada com defeito material pendente.
+O que não fecha 10 fica em revisão privada até o reparo, e só entra depois de
+nova auditoria. Os itens do checklist que mais mudam o resultado:
 
 - frontmatter só com `name` e `description`, e a `description` termina em
   **`Carregar ANTES de …, ou antes de …`** com duas ações concretas — é o que

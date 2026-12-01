@@ -40,7 +40,7 @@ O teste de um README é simples: **outra pessoa — ou outro agente — consegue
 
 ## 4. Template A — CLI ou script
 
-```markdown
+````markdown
 # <nome> — <o que faz, em uma linha>
 
 <2–3 linhas: que problema resolve e para quem.>
@@ -97,11 +97,11 @@ Saída esperada:
 ```text
 <árvore>
 ```
-```
+````
 
 ## 5. Template B — projeto de hardware
 
-```markdown
+````markdown
 # <nome do equipamento> — <o que monta ou controla>
 
 ## Aviso de escopo (leia antes de comprar)
@@ -126,7 +126,7 @@ Saída esperada:
 
 ## Segurança
 - <risco físico ou elétrico, e a proteção>
-```
+````
 
 **Uma frase na seção de aviso vale mais que uma página de especificação:** "este modelo não faz X" evita a compra errada que nenhuma tabela de pinos conserta.
 
@@ -151,7 +151,7 @@ Saída esperada:
 1. Alguém que nunca viu o projeto consegue **instalar e rodar** só com o README — se possível, teste com um agente sem contexto.
 2. Todo comando tem **saída esperada** colada de uma execução real.
 3. A tabela de **problemas comuns** tem no mínimo três sintomas que já aconteceram de verdade.
-4. A seção de **limitações** existe e é honesta.
+4. A seção de **limitações** lista no mínimo **três** itens que a ferramenta **não** faz, cada um dizendo o que o leitor deve usar no lugar.
 5. Em projeto de hardware, o **aviso de escopo** está antes de qualquer recomendação de compra.
 6. Os pré-requisitos incluem **versões**, não só nomes de dependência.
 7. Nenhum caminho absoluto da sua máquina aparece como se fosse universal.

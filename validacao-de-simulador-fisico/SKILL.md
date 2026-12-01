@@ -109,7 +109,7 @@ O gabarito é testemunha, não prova. Percorra na ordem — cada item já explic
 1. A ficha de validação tem uma linha por grandeza, todas com tolerância e veredito — nenhuma coluna vazia.
 2. `<comando de teste> invariantes` verde: soma de frações, balanço global e fechamento de energia dentro dos limiares declarados.
 3. `git rev-parse --short HEAD` e a versão do compilador no cabeçalho da ficha coincidem com os do binário que gerou os números.
-4. O teste de paridade está na suíte e **falha** quando você injeta um desvio de 1e-2 numa das implementações — prove a mutação antes de confiar no teste.
+4. O teste de paridade está na suíte e **falha** quando você injeta, numa das implementações, um desvio **maior que a tolerância declarada** para aquela grandeza, no tipo dela (absoluta ou relativa, seção 4) — a mesma injeção **abaixo** da tolerância deve passar. Sem esse par, o teste pode estar só verde por construção.
 5. A varredura rodou na faixa declarada, com passo registrado, e todos os pontos da curva foram conferidos — não só os extremos.
 6. Um ponto do cenário foi recalculado por caminho independente e o valor está na ficha.
 7. `git log -p -- <arquivo do gabarito>` mostra justificativa física em toda alteração de número de referência, ou não mostra alteração nenhuma.

@@ -1,15 +1,15 @@
 ---
 name: citacao-normas-tecnicas
-description: Como citar norma, especificação e referência técnica sem inventar — verificar escopo, edição e emenda, declarar a condição de medição e registrar a fonte de todo número. Carregar ANTES de inserir uma citação normativa no texto, ou antes de aceitar que um limiar "vem da norma".
+description: Ficha de citação normativa e checklist de verificação — escopo, edição/emenda e condição de validade de cada norma, especificação, regulamento ou referência técnica citada, sem inventar. Carregar ANTES de inserir uma citação normativa no texto, ou antes de aceitar que um limiar "vem da norma".
 ---
 
 # Citação de normas e referências técnicas
 
-Revisado em: 2026-11-29
+Revisado em: 2026-11-30
 
 Uma citação normativa errada é pior que nenhuma: empresta autoridade a um número que a norma não sustenta. Os três defeitos abaixo são os que aparecem de verdade — e os três passam desapercebidos porque **o número da norma é real**.
 
-**Escopo negativo:** esta skill trata da *veracidade e do escopo* da citação. Formatação de referências, estilo de bibliografia e chaves de citação são de `redacao-tecnica`.
+**Escopo negativo:** esta skill trata da *veracidade e do escopo* da citação normativa e entrega a ficha que os torna verificáveis. Formatação de referências, estilo de bibliografia e chaves de citação ficam fora desta skill. A veracidade geral da referência — citar de memória, copiar por proximidade, número sem fonte — está em `redacao-tecnica` §6; aqui essas regras não são repetidas, só apontadas.
 
 ## 1. Use quando / Não use quando
 
@@ -50,13 +50,14 @@ Sem acesso ao texto, você não tem citação: tem menção. Menção não suste
 ## Ficha de citação — <sigla número:ano>
 
 - **Título oficial:** <como está na capa>
-- **Emenda:** <sigla/ano, se houver> · **Edição vigente em:** <AAAA-MM-DD>
+- **Emenda:** <sigla/ano | nenhuma> · **Edição vigente em:** <AAAA-MM-DD>
 - **Substitui / é substituída por:** <norma anterior ou posterior, se houver>
 - **Escopo declarado:** <o que a norma cobre>
 - **Meu caso no escopo?** sim | não | parcial — justificativa: <por quê>
-- **O que eu uso:** <cláusula/tabela/classe literal>
-- **Condição de validade declarada no texto:** <ponto de medição, pressão,
-  temperatura, método>
+- **Fonte alternativa (se fora do escopo):** <contrato | fabricante | linha de base | não se aplica>
+- **O que eu uso:** <cláusula/tabela/classe literal | requisito da aplicação>
+- **Condição de validade declarada no texto:** <método, ponto de medição,
+  pressão, temperatura, classe>
 - **Fonte consultada:** <URL oficial | edição impressa> em <AAAA-MM-DD>
 ```
 
@@ -64,23 +65,20 @@ No texto final, a citação deve permitir ao leitor responder sozinho: *qual nor
 
 ## 6. Anti-padrões — o que já custou tempo
 
-1. **Citar de memória.** "Parece familiar" já produziu título fabricado e norma citada sem a emenda que o conteúdo pressupunha.
-2. **Copiar o número por proximidade de contexto.** Estava perto de outra citação válida e entrou sem verificação própria.
-3. **Citar a família e não a parte aplicável.** A parte que cobre o seu caso pode ser justamente a que exclui o seu equipamento.
-4. **Limiar universal sem dono.** Um valor único de vibração, pureza ou folga apresentado como regra geral, quando depende de classe, contrato ou linha de base.
-5. **Citar edição antiga.** A norma mudou e o texto continua citando a versão anterior — pior quando a mudança foi justamente no ponto citado.
-6. **Norma sem emenda.** O texto pressupõe um conteúdo que só existe na emenda.
-7. **Fonte secundária apresentada como primária.** Um resumo, um blog ou outra norma que cita a norma não é a norma.
-8. **Número no texto sem qualquer fonte.** Se não há `[n]`, nota ou link, o leitor não tem como conferir.
+Anti-padrões da faceta normativa. Os anti-padrões gerais de veracidade de referência — citar de memória, copiar por proximidade, número sem fonte — estão em `redacao-tecnica` §6 e não são repetidos aqui.
+
+1. **Citar a família e não a parte aplicável.** A parte que cobre o seu caso pode ser justamente a que exclui o seu equipamento — o limiar genérico entra e a norma passa a "exigir" o que o escopo dela nega.
+2. **Limiar universal sem dono.** Um valor único de vibração, pureza ou folga apresentado como regra geral, quando depende de classe, contrato ou linha de base — noutro ponto de medição o número não vale e a conclusão não se sustenta.
+3. **Citar edição substituída.** A norma mudou e o texto continua na versão anterior — pior quando a mudança foi justamente no ponto citado, porque a conferência na edição vigente não acha o número.
+4. **Citar a edição sem a emenda.** `ISO 1217:2009` sem `/Amd 1:2016` aponta para um texto que não contém o que o parágrafo afirma, e a ficha não registra qual texto foi lido.
 
 ## 7. Antes de declarar pronto
 
-1. Toda norma citada tem **número + ano + emenda** (quando existir).
-2. O escopo foi lido e a inclusão (ou exclusão) do seu caso está **justificada no texto**.
-3. Todo limiar atribuído a norma tem **cláusula de origem**; os que não têm estão marcados como requisito de aplicação, contrato ou fabricante.
-4. A condição de validade — medição, classe, pressão, temperatura — está declarada junto ao número.
-5. A edição vigente foi confirmada na data da escrita, com a data da consulta registrada.
-6. Nenhum número normativo aparece no texto sem apontar para a sua fonte.
-7. Nenhuma citação foi escrita de memória: todas têm ficha ou referência verificável.
+1. Há uma ficha por norma citada: `grep -c '^## Ficha de citação' <fichas>.md` é igual ao número de normas distintas no texto.
+2. `Título oficial`, `Edição vigente em` e `Emenda` estão preenchidos; sem emenda, o campo diz `nenhuma`, não fica em branco.
+3. `Meu caso no escopo?` responde `sim`, `não` ou `parcial` e traz a justificativa; `não` ou `parcial` exige `Fonte alternativa` preenchida com contrato, fabricante ou linha de base.
+4. Cada limiar do texto aparece em `O que eu uso` com cláusula, tabela ou classe; limiar sem cláusula está marcado ali como requisito da aplicação.
+5. `Condição de validade declarada no texto` nomeia método, ponto de medição, pressão/temperatura e classe.
+6. `Fonte consultada` traz URL oficial ou edição impressa **e** a data `AAAA-MM-DD` da consulta.
 
-> Skill irmã: `redacao-tecnica` — chaves de citação, bibliografia e estilo das referências. Para transformar uma correção normativa em item de trabalho, use `backlog-tecnico`.
+> Skill irmã: `redacao-tecnica` — veracidade geral da referência, inclusive citar de memória e número sem fonte (§6). Para transformar uma correção normativa em item de trabalho, use `backlog-tecnico`.

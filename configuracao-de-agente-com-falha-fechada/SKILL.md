@@ -50,7 +50,7 @@ Estas regras vêm da leitura de um framework de agente em Python cujo guia de in
 
 ## 6. Segredos: um lugar, ignorado de verdade, copiado sem sobrescrever
 
-- **Um arquivo único de segredo, coberto por regra de ignore na própria pasta.** Regra de ignore aninhada (dentro da pasta de config) deixa `git status` limpo com a chave no arquivo — ausência de aviso não é prova de segurança. Prove a cobertura com `git check-ignore -v`.
+- **Um arquivo único de segredo, coberto por regra de ignore na própria pasta.** A regra é `*.toml`, que casa só ali, mais `!example.toml` para o example continuar versionado; `config/*.toml` escrito dentro de `config/` não casa arquivo nenhum. Ignore **não vale para arquivo já rastreado**: só `git rm --cached` tira do versionamento. Prove com `git check-ignore -v <config>` (regra que casa) e `git ls-files <config>` vazio.
 - **Copie o example com `cp -n`.** Sobrescrever config existente apaga chave e ajuste local sem volta, e o próximo run falha por um motivo que já estava resolvido.
 - **Permissão `600` e nada de eco em log.** Nem o carregador, nem o dump de config na inicialização, nem a mensagem de erro podem imprimir o valor.
 - **Example nunca contém segredo real** — só placeholder que o validador recusa. Nada de commit de config sem pedido explícito.
@@ -66,7 +66,7 @@ Estas regras vêm da leitura de um framework de agente em Python cujo guia de in
 
 ```markdown
 ## Config fechado — <entry point> — <AAAA-MM-DD>
-- Arquivo canônico: <caminho relativo> · permissão <600> · ignore: `git check-ignore -v` → <regra>
+- Arquivo canônico: <caminho relativo> · permissão <600> · ignore: <regra que casa> · exceção: <example versionado>
 - Example canônico: <um só, exercitado por CI> — nenhum outro copy-paste na documentação
 - Validação: <lib/validador> no import de <módulo> · obrigatórios: <lista de campos/seções>
 - Placeholders recusados: <vazio, YOUR_, changeme, TODO>
@@ -84,7 +84,7 @@ Estas regras vêm da leitura de um framework de agente em Python cujo guia de in
 
 ```markdown
 ## Config fechado — CLI de agente (execução local) — 2026-11-30
-- Arquivo canônico: config/agent.toml · permissão 600 · ignore: config/.gitignore:2 → config/*.toml
+- Arquivo canônico: config/agent.toml · permissão 600 · ignore: config/.gitignore:1 → `*.toml` · exceção na linha 2: `!example.toml` mantém o example versionado
 - Example canônico: config/example.toml — único apontado pelo guia de instalação
 - Validação: pydantic v2 no import de app.config · obrigatórios: [llm], [sandbox], [tools]
 - Placeholders recusados: vazio, YOUR_, changeme
@@ -102,7 +102,7 @@ Estas regras vêm da leitura de um framework de agente em Python cujo guia de in
 
 1. **Copiar o example que o guia indica sem confrontar com o schema.** Seção obrigatória ausente mata o import; o erro aparece longe da linha que o causou e o diagnóstico vira caça ao tesouro no código do framework.
 2. **Deixar o sandbox no default do framework.** A tool de shell executa no host com o seu usuário; o primeiro run destrutivo é o teste de isolamento.
-3. **Confiar em `git status` limpo como prova de que o segredo não vaza.** Ignore aninhado esconde o arquivo; a chave sobe no primeiro push feito de outra máquina.
+3. **Confiar em `git status` limpo como prova de que o segredo não vaza.** Ignore não se aplica a arquivo já rastreado: ele continua no índice e sobe no commit mesmo coberto pela regra. Só `git rm --cached` o retira — e o histórico anterior permanece.
 4. **Tratar "tool não carregou" como aviso de log.** O agente segue, responde menos, e o resultado sai como se tivesse usado a tool — decisão tomada sobre capacidade que não existia.
 5. **Instalar dependência extra por comando do README e não declarar no manifest.** O rebuild limpo quebra; a falha chega na mão de outra pessoa e vira `ModuleNotFoundError` sem dono.
 6. **Aceitar limite de passos ou de tokens como conclusão.** Saída truncada e saída completa são indistinguíveis a olho; a conclusão é publicada sobre dado incompleto.
@@ -112,7 +112,7 @@ Estas regras vêm da leitura de um framework de agente em Python cujo guia de in
 
 1. `python -c 'import <módulo_config>'` com o config ausente sai ≠ 0 e a mensagem nomeia o arquivo e o campo; com o config válido, sai 0.
 2. `grep -rnE 'YOUR_|changeme|TODO' <pasta_de_config>` sai vazio.
-3. `git check-ignore -v <config>` mostra a regra de ignore e `git status --porcelain` não lista o arquivo.
+3. `git check-ignore -v <config>` mostra a regra que casa e `git check-ignore -q <example>` sai 1; `git ls-files <config>` sai vazio.
 4. `stat -c '%a' <config>` imprime `600`.
 5. Boot com a allowlist completa: o número de tools carregadas é igual ao da allowlist; remova uma entrada e confirme que o boot falha.
 6. Boot exigindo isolamento sem o daemon/chave: sai ≠ 0, sem fallback para host.

@@ -63,7 +63,7 @@ Extraído de um projeto técnico longo (documento numerado, aplicações de refe
 
 - **Os comandos vão prontos, não descritos.** "Compile como de costume" não é instrução; o número de passagens, o diretório e a verificação que fecha vão escritos.
 - **Um comando por verificação, com o resultado esperado ao lado.** "3 passagens, 0 referências indefinidas, 0 rótulos duplicados" — não "verifique o log".
-- **Inclua o comando de comparação com este handoff.** A primeira coisa que a próxima sessão faz é remedir as grandezas da seção 3 e comparar; divergência significa que o pacote venceu antes de ser usado.
+- **Inclua o comando de comparação com este handoff.** A primeira coisa que a próxima sessão faz é remedir as grandezas da seção 1 do pacote e comparar; divergência significa que o pacote venceu antes de ser usado.
 - **Sem caminho absoluto de máquina.** Caminho relativo à raiz do projeto sobrevive a mudança de máquina; o absoluto vira armadilha no primeiro dia de outra pessoa.
 
 ## 8. Critério de retomada
@@ -71,8 +71,8 @@ Extraído de um projeto técnico longo (documento numerado, aplicações de refe
 Quatro verificações observáveis, na ordem. Elas existem para que a retomada dure uma hora, não uma manhã.
 
 1. **Leitura na ordem declarada** — o próprio handoff diz o que ler depois dele (briefing, skill de domínio da área a mexer).
-2. **Estado do repositório** — `git status --porcelain` e `git log -1` conferidos contra a tabela da seção 3.
-3. **Remedição** — repetir os comandos da seção 3; qualquer número diferente é divergência registrada **antes** de trabalhar, não descoberta no meio.
+2. **Estado do repositório** — `git status --porcelain` e `git log -1` conferidos contra a **seção 1 do pacote** (tabela e comando que produziu cada número).
+3. **Remedição** — repetir os comandos da **seção 1 do pacote**; qualquer número diferente é divergência registrada **antes** de trabalhar, não descoberta no meio.
 4. **Primeiro item** — atacar o item indicado; parar e perguntar se aparecer a condição de parada escrita no handoff (decisão pendente, autorização exigida, artefato que não pode ser tocado).
 
 **O handoff é reescrito, não apendado.** Diário cresce para baixo; pacote de passagem é substituído por inteiro a cada transição, mantendo só o que ainda é verdade. Um handoff com histórico dentro já é um diário com outro nome.
@@ -90,7 +90,7 @@ Quatro verificações observáveis, na ordem. Elas existem para que a retomada d
 |---|---|---|
 | <páginas / itens / testes / artefatos> | <valor> | `<comando exato>` |
 | Versão declarada | <vX.Y.Z> | `cat VERSION` |
-| Marco fechado × próximo | <tag → commit> · <sem número> | `git tag --points-at HEAD` |
+| Marco fechado × próximo marco | <tag → commit> · <próximo marco, mesmo sem número> | `git tag --points-at HEAD` |
 | Commit atual | <hash curto> <data> <assunto> | `git log -1` |
 
 ## 2. Decisões que não se reabrem sem sintoma
@@ -140,8 +140,8 @@ Quatro verificações observáveis, na ordem. Elas existem para que a retomada d
 3. Toda decisão com risco de releitura tem a forma decisão → falha → ação proibida → sintoma.
 4. As pendências estão em duas filas separadas e cada linha tem dono e verificação de fechamento.
 5. A seção 3 do pacote só tem linha aberta: cada entrada tem dono e verificação de fechamento; nenhuma descreve trabalho concluído.
-6. Nenhum caminho absoluto de máquina no texto: `grep -nE '[[:space:]]/(home|Users)/' <handoff>.md` sai vazio (e nenhum comando começa com `/`).
+6. Nenhum caminho absoluto de máquina no texto: `grep -nE '(^|[^[:alnum:]])/(home|Users)/' <handoff>.md` sai vazio (e nenhum comando começa com `/`).
 7. A data do topo é a de hoje e o documento foi **reescrito**: `grep -nE '^#+ *Atualiza' <handoff>.md` sai vazio, e o diff da passagem mostra linhas substituídas, não um bloco novo no fim.
-8. Os quatro passos do bloco 6 do pacote têm comando ou arquivo nomeado — quem nunca viu o projeto consegue executá-los sem perguntar nada.
+8. Os quatro passos da seção 6 do pacote têm comando ou arquivo nomeado — quem nunca viu o projeto consegue executá-los sem perguntar nada.
 
 > Skills irmãs: `briefing-de-agente` (documento de instruções permanente, lido em toda sessão), `backlog-tecnico` (formato do item aberto, com par Gap/Verificação) e `adr-ptbr` (decisão difícil de reverter). Carregue-as em vez de reescrever o conteúdo delas aqui.

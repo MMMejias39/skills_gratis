@@ -1,189 +1,173 @@
 ---
 name: redacao-tecnica
-description: Convenções de redação técnica para documentos LaTeX longos e numerados (livro técnico, relatório, manual, dissertação) — numeração e citação de equações, figuras e tabelas, aspas, estrutura de capítulo, veracidade de referências e critério de elaboração de exercícios. Carregar ANTES de escrever ou editar prosa, equação, figura, tabela ou exercício num documento .tex extenso com numeração por capítulo/seção, ou antes de revisar um capítulo existente contra essas convenções.
+description: Convenções de redação técnica para documento LaTeX longo e numerado (livro técnico, relatório, manual, tese) — numeração e citação de equações, figuras e tabelas, aspas, estrutura de capítulo, veracidade de referências e elaboração de exercícios. Carregar ANTES de escrever ou editar prosa, equação, figura ou exercício num .tex extenso com numeração por capítulo/seção, ou antes de revisar um capítulo já escrito contra essas convenções.
 ---
 
-# Redação técnica — documentos LaTeX longos e numerados
+# Redação técnica em documento LaTeX longo e numerado
 
-Regras práticas para escrever e revisar prosa e equacionamento em qualquer
-documento `.tex` extenso (livro, relatório técnico, manual, tese) que numera
-equações/figuras/tabelas por capítulo ou seção e é pensado para ser
-**consultado por partes**, não só lido do início ao fim. Cada regra abaixo
-nasceu de um defeito real encontrado em projetos desse tipo — o objetivo é
-detectar a classe de erro antes que ela se repita, não reconstruir a lógica
-do zero a cada sessão.
+Revisado em: 2026-11-30
 
-Esta skill cobre prosa e equacionamento. Metodologia de backlog (como
-levantar/priorizar/fechar item de melhoria) é uma skill separada,
-`backlog-tecnico`.
+Regras extraídas de defeitos reais em documentos técnicos extensos (livro,
+relatório, manual, tese) pensados para **consulta por partes**: cada item existe
+porque a falha já apareceu em versão publicada, não porque é elegante.
 
-## 1. Equações
+**Escopo negativo:** cobre prosa, equação, figura, tabela, estrutura e exercício.
+Compilação, log e render do PDF estão em `qa-compilacao-latex` (carregue junto
+antes de declarar pronto); priorização de correção, em `backlog-tecnico`; escopo
+e emenda de norma citada, em `citacao-normas-tecnicas`.
 
-- Toda equação numerada usa `\begin{equation}\label{eq:<prefixo>}...\end{equation}`
-  — nunca solta em `$...$`/`$$...$$` no meio do texto corrido, salvo troca de
-  símbolo por valor numérico específico ou definição de termo num "Onde
-  $X=...$" que já segue uma equação numerada.
-- Escolha um prefixo de label estável e documente-o (ex.: `eq:c<capítulo>-<n>`
-  se a numeração for `\numberwithin{equation}{section}`, ou um prefixo por
-  volume/parte se o projeto tiver mais de um documento). Preserve labels
-  existentes ao editar.
-- **Toda equação cita `\eqref{}` de si mesma no parágrafo que a antecede** —
-  não basta explicar o conceito, o número tem que aparecer antes dela. Um
-  parágrafo que só explica o conceito, sem `\eqref{}`, não satisfaz a regra.
-  Verificação barata: para cada `\label{eq:...}`, o `\eqref{}` do mesmo label
-  deve aparecer nos parágrafos imediatamente anteriores — script simples de
-  regex sobre o `.tex` acha 100% das violações em segundos.
-- **Equação nova entra sempre ao fim do capítulo/subseção**, nunca no meio —
-  se a numeração é por posição física (`\numberwithin{equation}{section}`),
-  inserir no meio força renumeração em cascata de todos os labels e
-  `\eqref{}` seguintes daquele capítulo, em qualquer parte do documento que
-  os cite.
-- Referencie equações **sempre** por `\eqref{}`, nunca hardcode "Equação 9.6"
-  como texto solto — nem em prosa que cita um capítulo diferente do que está
-  sendo editado (é aí que o hardcode mais escapa, porque o hábito de usar
-  `\eqref{}` parece mais automático dentro do próprio capítulo). Ao encadear
-  várias referências em sequência (célula de tabela ou frase), use vírgulas
-  ("Eqs. 9.7, 9.18"), nunca barra sem espaço ("9.7/9.18/9.19" já causa
-  overfull hbox por falta de ponto de quebra de linha).
-- Nunca deixe linha em branco dentro de `\begin{equation}...\end{equation}`
-  — quebra a compilação (diferente de `$...$`, que tolera).
-- Verifique colisão de símbolo na nomenclatura/lista de símbolos do documento
-  antes de introduzir letra nova, especialmente se o alfabeto grego já estiver
-  bem usado. Símbolo reaproveitado com significado distinto em contextos que
-  nunca coexistem na mesma equação é aceitável, mas precisa de nota explícita
-  nos dois pontos de uso ("não confundir com..."), nunca silenciosa.
+## 1. Use quando / Não use quando
 
-## 2. Figuras e tabelas
+- **Use quando** escrever ou editar prosa, equação, figura, tabela, referência ou
+  exercício em `.tex` extenso com numeração por capítulo/seção, inclusive ao
+  revisar um capítulo existente contra o padrão do documento.
+- **Não use** para problema só de compilação/log/PDF (`qa-compilacao-latex`) nem
+  para escopo ou edição de norma citada (`citacao-normas-tecnicas`).
 
-- `\label{fig:<id>}` / `\label{tab:<id>}`, sempre referenciadas por
-  `Figura~\ref{}` / `Tabela~\ref{}` **antes** de aparecerem no texto — nunca
-  "a figura/tabela abaixo" (quebra em qualquer reflow de layout).
-- `\caption[curta]{longa}` sempre que o documento tiver Lista de
-  Figuras/Tabelas — sem a forma curta, a legenda inteira vaza para a lista e
-  a torna ilegível como índice escaneável.
-- Tabelas em `booktabs` (`\toprule`/`\midrule`/`\bottomrule`), nunca `\hline`
-  ou grade com barras verticais. Coluna de texto corrido largo usa
-  `>{\raggedright\arraybackslash}p{Xcm}`, não `p{Xcm}` justificado puro (que
-  produz espaçamento irregular entre palavras em colunas estreitas).
-- Padronize larguras de figura em 2-4 categorias por tipo de conteúdo
-  (ex.: gráfico simples, diagrama com legenda, figura composta, foto
-  vertical) em vez de escolher um valor ad-hoc por figura — o documento
-  ganha ritmo visual e fica mais fácil de manter.
-- Floats sempre com fallback de posição (`[htbp]`), nunca só uma letra
-  (`[h]`) — o LaTeX promove sozinho e gera warning de ruído no log.
-- Imagem de terceiros só com licença livre **verificada na página real** (não
-  só "parece livre" nem nome de arquivo sugestivo) — creditar autor, fonte e
-  licença no próprio `\caption{}`.
-- **Sempre renderizar e inspecionar visualmente** (`pdftoppm` ou equivalente)
-  qualquer figura nova, e a página inteira onde ela entra — o log de
-  compilação não acusa geometria errada, texto ilegível por fonte pequena
-  numa figura densa, ou cabeçalho colidindo com número de página.
+## 2. Entradas / pré-requisitos
 
-## 3. Prosa
+- O `.tex` (ou o capítulo) e a **regra de numeração vigente** (`\numberwithin`
+  de equação/figura/tabela e o prefixo de label) — sem ela, pare e descubra antes
+  de escrever: decide onde a equação entra e como o label é nomeado.
+- A lista de símbolos/nomenclatura, para checar colisão antes de letra nova.
+- O baseline de compilação (mantido por `qa-compilacao-latex`), para distinguir regressão de estado inicial.
 
-- Se o idioma usa aspas curvas (português, francês etc.) e o documento usa
-  `babel`, confira se o caractere `"` reto está sendo tratado como shorthand
-  ativo — em português (`babel-portuguese`) ele engole o espaço seguinte.
-  Prefira sempre as aspas tipográficas do idioma (` `` `/`''` em português) em
-  texto corrido; exceção: dentro de `verbatim`, onde o texto/código deve
-  continuar literal.
-- Termo técnico em outro idioma recorrente, ou acrônimo novo: acrescente ao
-  `\hyphenation{}` do preâmbulo para não sofrer hifenização errada pelo
-  pacote de idioma; acrônimo sem nenhum ponto de quebra. Primeira ocorrência
-  no corpo do texto: "termo no idioma do documento (*termo original*)", com
-  um glossário reunindo os já cobertos.
-- Se o projeto tiver regra própria sobre marcas de autoria/ferramenta no
-  texto (comum em obras autorais), documente-a de forma explícita e trate
-  como regra sem exceção — é fácil de violar sem querer ao gerar conteúdo em
-  lote.
+## 3. Equações
 
-## 4. Estrutura de capítulo
+- Equação numerada sempre em
+  `\begin{equation}\label{eq:<prefixo>}...\end{equation}`, nunca solta em
+  `$...$`/`$$...$$` — exceção: troca de símbolo por valor numérico e o "Onde
+  $X=...$" que segue equação numerada; nunca linha em branco dentro do
+  environment nem de `$...$`: ambas abortam com `! Missing $ inserted.` (rc 1).
+- **Prefixo de label estável e documentado** (ex.: `eq:c<capítulo>-<n>` com
+  `\numberwithin{equation}{section}`); renomear label quebra `\eqref{}` em todo
+  o documento, então preserve os existentes.
+- **Toda equação cita `\eqref{}` de si mesma no parágrafo que a antecede.**
+  Verificação: para cada `\label{eq:...}`, o `\eqref{}` do label está nos
+  parágrafos anteriores — explicar o conceito sem o número não basta.
+- **Equação nova entra ao fim do capítulo/subseção**, nunca no meio — com
+  numeração por posição física, inserir no meio renumera em cascata todos os
+  labels e `\eqref{}` seguintes.
+- **Referência sempre por `\eqref{}`**, nunca `Equação <cap>.<n>` solto nem ao
+  citar outro capítulo; encadeie com vírgulas (`Eqs.~\eqref{a}, \eqref{b}`), nunca
+  barra sem espaço — números com `/` já geraram overfull hbox por falta de quebra.
+- **Cheque colisão de símbolo na nomenclatura antes de letra nova**, sobretudo com
+  grego já usado; símbolo com outro significado só vale em contextos que nunca
+  coexistem, com nota explícita ("não confundir com...").
 
-- Padronize se cada capítulo começa em página nova (`\clearpage` antes do
-  `\section`/`\chapter`) — para um documento pensado como obra de consulta,
-  isso é quase sempre desejável; documente a exceção, se houver, em vez de
-  deixar inconsistente sem registro.
-- Título de capítulo longo (dezenas de caracteres) provavelmente colide com
-  o número de página no cabeçalho corrente (`fancyhdr`) sem gerar nenhum
-  aviso de compilação — só aparece em inspeção visual. Use
-  `\markboth{<forma curta>}{}` logo após o comando de seção para encurtar só
-  o cabeçalho, sem tocar no título real.
-- Toda seção não numerada de front/back matter (prefácio, glossário,
-  agradecimentos, lista de símbolos) também precisa do `\markboth{}{}`
-  correspondente — comandos de seção com `*` não atualizam o cabeçalho
-  corrente sozinhos, e sem isso o cabeçalho mente sobre em que seção o leitor
-  está.
-- Se o documento tem uma seção de fechamento padronizada por capítulo (ex.:
-  "Diretriz técnica final", "Resumo do capítulo", "Pontos-chave"), mantenha o
-  mesmo formato em todo capítulo novo — é o que sustenta a leitura por
-  partes em vez de cover-to-cover.
+## 4. Figuras e tabelas
 
-## 5. Veracidade de referências e fontes
+- `\label{fig:<id>}` / `\label{tab:<id>}` referenciados por `Figura~\ref{}` /
+  `Tabela~\ref{}` **antes** de aparecerem — nunca "a figura abaixo".
+- `\caption[curta]{longa}` sempre que houver Lista de Figuras/Tabelas; sem a
+  forma curta, a legenda vaza para a lista e a torna ilegível.
+- Tabela em `booktabs` (`\toprule`/`\midrule`/`\bottomrule`), nunca `\hline` nem
+  barras: grade em toda linha e célula justificada é como a tabela estoura e sai
+  cortada na margem; texto largo em `>{\raggedright\arraybackslash}p{Xcm}`.
+- Largura de figura em 2–4 categorias por tipo de conteúdo (gráfico simples,
+  diagrama com legenda, composta, foto vertical), não ad-hoc — valor no olho vira figura ilegível.
+- Float com fallback `[htbp]`, nunca só `[h]` — o LaTeX promove sozinho e gera
+  warning de ruído no log.
+- Imagem de terceiros só com licença livre **verificada na página real**, com
+  autor, fonte e licença creditados no próprio `\caption{}`.
+- **Figura nova só entra vista no render** — o log não acusa geometria errada
+  nem figura ilegível; a rotina de `pdftoppm` está em `qa-compilacao-latex`.
 
-- Nenhuma referência bibliográfica nova entra sem ser verificada contra fonte
-  real (editora, periódico, DOI, número/edição de norma) — nunca por "parece
-  familiar" ou de memória, e nunca aceita de um LLM anterior sem checar.
-  Título fabricado ou norma citada sem a edição/emenda que o conteúdo
-  pressupõe já aconteceu em projetos reais e é difícil de notar depois.
-- Qualquer número de norma/padrão citado só como texto (sem entrada na
-  bibliografia) merece o mesmo rigor de verificação antes de aparecer no
-  texto — não copie por proximidade de contexto com outra citação já
-  existente.
-- Quando outra parte do mesmo projeto (outro volume, outro capítulo) já traz
-  uma referência validada para o mesmo autor/obra, copie a chave *verbatim*
-  em vez de redigir uma nova entrada.
-- Toda informação factual (técnica, histórica, numérica) inserida no texto
-  deve ter fonte rastreável — se não tiver, marcar explicitamente como
-  estimativa/suposição, nunca apresentar como fato verificado.
+## 5. Prosa e estrutura de capítulo
 
-## 6. Critério de elaboração de exercícios (e de qualquer prosa didática)
+- Aspas: com `babel` em idioma de aspas curvas, confira se `"` reto virou
+  shorthand ativo — em português engole o espaço seguinte; use as tipográficas
+  (dois acentos graves abrem, dois apóstrofos fecham), exceto em `verbatim`.
+- Termo estrangeiro recorrente ou acrônimo novo entra no `\hyphenation{}` do preâmbulo
+  (acrônimo sem ponto de quebra); primeira ocorrência com o original e glossário.
+- **Regra própria do projeto sobre marca de autoria/ferramenta é documentada e
+  sem exceção** — fácil de violar ao gerar conteúdo em lote.
+- Padronize se todo capítulo abre em página nova (`\clearpage` antes de
+  `\section`/`\chapter`); documente a exceção em vez de deixá-la sem registro.
+- Título longo colide com o número de página no cabeçalho (`fancyhdr`) **sem
+  aviso de compilação** — só a inspeção visual mostra; use
+  `\markboth{<curta>}{}` após o comando de seção para encurtar só o cabeçalho.
+- Seção não numerada de front/back matter (prefácio, glossário, lista de
+  símbolos) também precisa de `\markboth{}{}`: comando com `*` não o atualiza.
+- Seção de fechamento por capítulo ("Resumo do capítulo", "Pontos-chave")
+  mantém o mesmo formato em todo capítulo novo — sustenta a leitura por partes.
 
-Aplica-se a exercício resolvido, exemplo numérico, estudo de caso — qualquer
-trecho que "resolve" algo:
+## 6. Veracidade de referências e fontes
 
-1. **Fechamento pergunta↔resposta**: toda formulação que a resolução usa está
-   anunciada no enunciado (como dado, equação citada, ou o próprio produto
-   pedido) ou ensinada no capítulo — nunca aparece pela primeira vez dentro
-   da resolução. Se falta a ferramenta, ensine-a no capítulo; não a
-   contrabandeie na resposta.
-2. **Responda o que foi perguntado**: se o enunciado pede um número, a
-   resolução entrega aquele número, não um substituto conveniente. Regra
-   prática/aproximação entra como comentário *depois* da resposta exata.
-3. **Enunciado sem redundância nem ambiguidade**: cada grandeza aparece uma
-   vez, com o tipo certo (escalar × vetor); todo termo técnico é definido ali
-   ou no capítulo.
-4. **Toda conta refeita à mão** antes de aceitar como correta — inclusive as
-   dos comentários interpretativos.
-5. **A leitura/conclusão decorre do que foi calculado** — não compare
-   grandezas incompatíveis nem conclua mais do que os números mostram.
-6. **Coerência com a prosa do próprio capítulo** — a resolução não pode
-   contradizer o que o capítulo já afirmou, nem atribuir efeito à causa
-   errada.
+- **Nenhuma referência nova sem verificação em fonte real** (editora, periódico,
+  DOI, número/edição de norma) — nunca de memória nem aceita de LLM anterior;
+  título fabricado e norma sem a emenda pressuposta são difíceis de notar depois.
+- Número de norma citado só como texto, sem entrada na bibliografia, segue o
+  mesmo rigor — não copie por proximidade de citação vizinha.
+- Referência já validada em outro volume/capítulo para o mesmo autor/obra: copie
+  a chave **verbatim** em vez de redigir entrada nova.
+- **Todo dado factual (técnico, histórico, numérico) tem fonte rastreável**; sem
+  fonte, marque como estimativa ou suposição — nunca como fato verificado.
 
-Verificação barata: para cada símbolo/equação citado numa resolução, procure
-no documento onde foi definido **antes** daquele ponto. Um símbolo que só
-aparece dentro da resolução é o sintoma.
+## 7. Exercícios e prosa didática
 
-## 7. Antes de declarar pronto
+Vale para exercício resolvido, exemplo numérico e estudo de caso:
 
-1. Compile o documento **3 vezes** (ou use `latexmk`) — 0 erros, 0
-   referências indefinidas, 0 labels duplicados. Se o `.log` não for UTF-8
-   (comum com `pdflatex`+babel), use uma busca que trate encoding
-   corretamente (ex.: `grep -a` no Linux), senão buscas por "Overfull"/
-   "Warning" podem falhar em silêncio.
-2. Compare a contagem de overfull hboxes contra um baseline documentado —
-   overfull novo é regressão até provado o contrário.
-3. Renderize as páginas alteradas em imagem e inspecione visualmente — o log
-   limpo não garante que a página renderiza bem (colisão de cabeçalho,
-   tabela cortada, figura com geometria errada nunca aparecem como erro).
-4. Varreduras baratas de regressão quando a sessão escreveu prosa nova:
-   - Aspas retas indevidas, se o idioma usa aspas curvas.
-   - Auto-referência de equação: cada label tem `\eqref{}` de si mesma no
-     parágrafo anterior?
-   - Busca por padrão de "Equação N.N" hardcoded fora de `\eqref{}`.
-5. Se o projeto gera um documento derivado (edição combinada, versão para
-   impressão, apostila) a partir de fontes menores, regenere-o em vez de
-   editá-lo à mão, e recompile-o também.
-6. Trate qualquer regra de "não commitar sem autorização" do projeto como
-   absoluta — não presuma consentimento implícito de uma sessão para a
-   próxima.
+1. **Fechamento pergunta↔resposta:** toda ferramenta da resolução está no enunciado
+   (dado, equação citada, produto pedido) ou ensinada no capítulo — nunca estreia nela.
+2. **Responda o que foi perguntado:** pedido um número, entregue aquele número;
+   aproximação entra como comentário *depois* da resposta exata.
+3. **Enunciado sem redundância nem ambiguidade:** cada grandeza uma vez, com o
+   tipo certo (escalar × vetor); todo termo técnico definido ali ou no capítulo.
+4. **Toda conta refeita à mão**, inclusive as dos comentários interpretativos.
+5. **A conclusão decorre do calculado** — não compare grandezas incompatíveis
+   nem conclua mais do que os números mostram.
+6. **Coerência com a prosa do capítulo:** a resolução não contradiz o afirmado
+   nem atribui efeito à causa errada.
+
+Verificação: para cada símbolo/equação citado na resolução, procure onde foi
+definido **antes** daquele ponto. Símbolo que só aparece dentro dela é o sintoma.
+
+## 8. Template — equação, figura e exercício
+
+```latex
+% Equação citada no parágrafo anterior; figura citada antes de aparecer.
+A relação entre <A> e <B> é dada pela Eq.~\eqref{eq:<cap>-<n>}:
+\begin{equation}
+  <expressão>
+  \label{eq:<cap>-<n>}
+\end{equation}
+A Figura~\ref{fig:<id>} mostra <o quê>:
+\begin{figure}[htbp]
+  \centering\includegraphics[width=<largura>\linewidth]{<arquivo>}
+  \caption[<curta>]{<longa>. Fonte: <autor>, <licença>.}\label{fig:<id>}
+\end{figure}
+\textbf{Exercício <n> — <título>.} Dados <a>, <b> e a Eq.~\eqref{eq:<cap>-<n>},
+determine <pedido>, em <unidade>. \emph{Resolução.} <conta>; portanto <resposta>.
+```
+
+## 9. Anti-padrões — o que já custou tempo
+
+1. **Número de equação escrito à mão (`Equação <cap>.<n>`).** Inserir equação no
+   meio desloca a numeração e a citação passa a apontar para outra, sem erro de
+   compilação.
+2. **Esquecer o `\eqref{}` de auto-referência.** O leitor chega à equação sem
+   saber que o parágrafo falava dela; o salto já passou por revisão.
+3. **Equação no meio da seção com numeração por posição.** Renumera em cascata
+   e quebra `\eqref{}` em capítulos que não estavam sendo editados.
+4. **Confiar no log limpo.** Compila sem warning e a página tem cabeçalho
+   colidindo, tabela cortada ou figura ilegível — só o render mostra.
+5. **`\caption` longo sem forma curta.** A Lista de Figuras vira bloco de
+   parágrafos e deixa de servir como índice escaneável.
+6. **Referência de memória ou de LLM.** Título inexistente ou norma sem emenda
+   entram com aparência de verificados e custam errata depois de publicado.
+7. **Reescrever a skill irmã em vez de apontá-la.** As duas versões da regra
+   divergem na primeira alteração.
+
+## 10. Antes de declarar pronto
+
+1. `grep -nE '([Ee]quaç(ão|ões)|[Ee]qs?\.?)[~ ]+[0-9]' *.tex` sai vazio — pega número separado por espaço ou por `~`, não só a forma com til.
+2. Para cada `\label{eq:...}`, o `\eqref{}` do label está no parágrafo anterior.
+3. `grep -c '\\caption' *.tex` = `grep -c '\\caption\[' *.tex`: toda legenda tem forma curta.
+4. `grep -n '\\hline' *.tex` sai vazio; nenhum `tabular` com `|` na especificação de colunas.
+5. Figura nova em largura de categoria; símbolo novo conferido na nomenclatura.
+6. Contas refeitas à mão; resposta na unidade pedida; símbolo definido antes.
+7. Nenhuma referência nova sem fonte real (DOI, editora, norma); chave validada verbatim.
+8. Compilação, log, overfull, render e aspas retas: checklist de `qa-compilacao-latex`.
+
+**Fronteira de permissão:** nenhum commit sem pedido explícito — consentimento de sessão anterior não vale.

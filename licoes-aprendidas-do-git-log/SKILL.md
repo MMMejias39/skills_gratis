@@ -7,10 +7,10 @@ description: Método de reconstrução de lições e decisões a partir do hist�
 
 Revisado em: 2026-11-30
 
-Estas regras vêm de um repositório que mantinha três registros do próprio
-passado: um changelog com origem, verificação e commit por bloco; um arquivo de
+Estas regras vêm de dois repositórios que mantinham registros do próprio
+passado — um changelog com origem, verificação e commit por bloco, um arquivo de
 resultados negativos com as tentativas descartadas e os números que as
-descartaram; e notas de sessão que envelhecem. Os três discordavam entre si —
+descartaram, e notas de sessão que envelhecem. Os três discordavam entre si:
 documento dito sincronizado cujo artefato tinha outro tamanho, item listado como
 pendente e já entregue, contagem de testes citada meses depois como se fosse de
 hoje. A falha que gerou o método foi tratar um desses registros como prova do
@@ -49,12 +49,13 @@ decisão: carregue `adr-ptbr`; que vira trabalho: `backlog-tecnico`.
   --date=short` — e o que não está na linha principal com
   `git log --all --graph --decorate --oneline`.
 - **Comece pelos reverts** (`git log --grep='revert' -i --format='%h %s'`): um
-  revert é lição já paga. O reflog é a memória do resto: `git reflog --date=iso`.
+  revert é lição já paga. O reflog só vale onde o trabalho aconteceu — é local,
+  expira e não vem no clone; num repositório herdado, tente
+  `git fsck --unreachable --no-reflogs` e peça o reflog a quem trabalhou.
 - **Resolva a tag para o commit antes de citá-la:** `git rev-list -n1 <tag>`
   pode devolver commit que não é HEAD nem o mais recente.
-- **`git show --stat` é resumo; o diff é a evidência** — e `git show -w <sha>`
-  separa mudança real de reformatação, que esconde qual linha carregava a
-  decisão.
+- **`git show --stat` é resumo; o diff é a evidência** — `git show -w <sha>`
+  separa mudança real de reformatação, que esconde a linha da decisão.
 
 ## 4. Observação × inferência — cada frase com etiqueta
 
@@ -91,8 +92,8 @@ decisão: carregue `adr-ptbr`; que vira trabalho: `backlog-tecnico`.
   confiança no documento inteiro.
 - **Número sem data e sem sha vira folclore.** "A suíte tem 103 testes" foi
   verdade num instante; se a contagem de hoje é outra, o erro é do registro.
-- **Versão medida em checkout separado atribui ao código uma diferença que era
-  do ambiente** — compare no mesmo momento e no mesmo ambiente.
+- **Versão medida em checkout separado atribui ao código diferença que era do
+  ambiente** — compare no mesmo momento e no mesmo ambiente.
 
 ## 7. Retificação e resultado negativo
 
@@ -151,16 +152,20 @@ decisão: carregue `adr-ptbr`; que vira trabalho: `backlog-tecnico`.
 
 ## 11. Antes de declarar pronto
 
-1. Cada sha citado existe: `git cat-file -t <sha>` devolve `commit`, e
-   `git log -1 --format='%h %ad %s' --date=iso-strict <sha>` confere data e
-   mensagem. Nenhum órfão:
-   `for s in $(grep -oE '[0-9a-f]{7,40}' <registro>); do git cat-file -e "$s" || echo "órfão: $s"; done`.
+1. Cada sha citado existe e é commit — `git log -1 --format='%h %ad %s'
+   --date=iso-strict <sha>` confere data e mensagem. Órfãos, só tokens entre
+   crases e sem data de 8 dígitos: ``grep -oE '`[0-9a-f]{7,40}`' <registro> |
+   tr -d '`' | grep -vE '^[0-9]{8}$' | sort -u | while read -r s; do [ "$(git
+   cat-file -t "$s" 2>/dev/null)" = commit ] || echo "órfão: $s"; done`` —
+   `cat-file -e` aceita blob/tree.
 2. Cada entrada tem as etiquetas **Observação** e **Inferência**, e toda
    inferência traz nível de confiança; `grep -nE 'provavelmente|deve ter|queria'
    <registro>` não devolve nenhuma linha fora de inferência.
-3. Toda linha de verificação traz data e comando; as não reexecutadas dizem
-   **não reexecutado**: `grep -c 'não reexecutad' <registro>` bate com o número
-   de entradas históricas.
+3. Toda verificação histórica traz **não reexecutado** ou **reexecutado em
+   <data>**, na linha seguinte ao rótulo: `awk '/Verificação na época/ {l=$0;
+   getline; if ($0 !~ /não reexecutado|reexecutado em/) print l}' <registro>`
+   sai vazio. Contar `grep -c 'não reexecutad'` contra o total de entradas
+   reprova registro válido — entrada reexecutada hoje não tem a expressão.
 4. `git rev-list -n1 <tag>` devolve o commit que a entrada nomeia, e
    `git log --grep='revert' -i --format='%h %s'` — cada revert aparece no
    registro com o número que o condenou.

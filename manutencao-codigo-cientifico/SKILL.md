@@ -48,12 +48,10 @@ Estas regras vêm de manter por muitos meses código que produz número — moto
 
 ## 5. Testes numéricos com tolerância declarada
 
-- **Nenhum teste numérico existe sem tolerância escrita, com tipo (absoluta ou relativa) e valor.** Sem isso "bate" é opinião — o mesmo resultado "bate" com desvio 1e-4 e com desvio 0,3 na mesma frase. O critério para escolher o valor está em `validacao-de-simulador-fisico`; aqui a regra é que a tolerância precede a comparação.
+- **Tolerância com tipo (absoluta ou relativa) e valor, escrita antes da comparação.** O critério de escolha do valor, o baseline e o regime de alteração do valor de referência estão em `validacao-de-simulador-fisico` — carregue junto. Aqui a regra é só uma: a tolerância precede a comparação, e teste numérico sem ela protege contra nada.
 - **Invariante primeiro, valor depois.** Soma que não fecha ou balanço que não conserva invalida o caso; comparar valor num cenário inválido mede lixo com precisão.
-- **Prove que o teste falha antes de confiar nele.** Injete um desvio conhecido (1e-2) numa grandeza comparada e veja o teste ficar vermelho; verde nunca visto vermelho pode estar comparando duas cópias do mesmo dado.
-- **Valor de referência só muda com justificativa física no commit.** Ajustar o número porque o código mudou inverte a relação: o teste passa a documentar o defeito, e a regressão fica invisível para sempre.
+- **Prove que o teste falha antes de confiar nele.** Injete um desvio maior que a tolerância declarada numa grandeza comparada e veja o teste ficar vermelho; verde nunca visto vermelho pode estar comparando duas cópias do mesmo dado.
 - **Teste rápido e determinístico fica na suíte; varredura longa fica em script separado.** Suíte de minutos ensina o time a ignorar vermelho, e aí nenhum vermelho significa nada.
-- **Registre o baseline no repositório, com data, commit e precisão cheia.** Número redescoberto a cada sessão é número perdido.
 
 ## 6. Resultados negativos registrados
 
@@ -79,12 +77,13 @@ Estas regras vêm de manter por muitos meses código que produz número — moto
 - **Commit:** <hash> · árvore: <limpa | suja — o quê>
 - **Ambiente:** <linguagem> <versão travada> · lock: <arquivo> · bootstrap: `<comando único>`
 - **Toolchain:** <compilador/runtime + versão> · pinado: <sim | não — declarado por quê>
+- **Binário:** <executável> · sha256 `<hash>` · build em <AAAA-MM-DD>
 - **Pré-requisitos externos:** <serviço, porta, dispositivo, variável de ambiente>
 - **Dados de entrada:** <arquivo> · sha256 `<hash>` · origem: <...> · lado mestre: <...>
 - **Caso de referência:** <nome> · origem do valor: <cálculo manual | ferramenta | literatura | medição>
 - **Comando do resultado:** `<comando>` · duração <...> · rede: <só na instalação | necessária na execução>
 - **Teste numérico:** <teste> · grandezas e tolerâncias: <grandeza> <abs|rel> <valor>
-- **Mutação provada:** desvio de 1e-2 em <grandeza> → teste vermelho: <sim | não>
+- **Mutação provada:** desvio maior que a tolerância em <grandeza> → teste vermelho: <sim | não>
 - **Resultados negativos:** <arquivo> · entradas novas nesta sessão: <N>
 - **Fronteira pesquisa/produção:** <pasta estável> × <pasta experimental> · promoções: <nenhuma | descrever>
 - **Não verificado:** <o que ficou fora>
@@ -95,23 +94,23 @@ Estas regras vêm de manter por muitos meses código que produz número — moto
 1. **Remontar o ambiente de memória e chamar de reprodução.** O número muda, a causa é invisível, e a sessão vai embora procurando física na aritmética.
 2. **Deixar o lock fora do controle de versão.** O gerenciador "resolve" sozinho, a versão transitiva muda e o resultado antigo deixa de reproduzir sem nenhuma alteração rastreável.
 3. **Editar o arquivo de dados que não está no caminho de produção.** Nenhum número se move, a sessão inteira se perde e o defeito continua exatamente onde estava.
-4. **Tolerância escolhida depois de ver a saída, ou igualdade exata para evitar a decisão.** A primeira fotografa o erro atual; a segunda reprova toda mudança de arredondamento e obriga a regerar o gabarito.
-5. **Ajustar o valor de referência quando o teste fica vermelho.** O teste passa a documentar o defeito, e a regressão seguinte atravessa sem aviso.
-6. **Guardar resultado negativo na conversa.** A equipe seguinte repete o caminho derrotado com o mesmo custo e a mesma conclusão.
-7. **Protótipo e produção no mesmo diretório.** O estável importa o experimental, e o experimental nunca mais pode ser removido.
-8. **Versionar o artefato gerado e editá-lo à mão.** A próxima regeneração apaga a correção, e ninguém descobre antes da entrega.
-9. **Confiar no que a documentação diz do ambiente.** Guia defasado já culpou a toolchain por falha de ambiente e declarou uma contagem de testes que o código não tinha; a investigação termina cedo e no lugar errado.
+4. **Igualdade exata na comparação para não decidir tolerância.** Reprova toda mudança de arredondamento e obriga a regerar o gabarito a cada sessão.
+5. **Guardar resultado negativo na conversa.** A equipe seguinte repete o caminho derrotado com o mesmo custo e a mesma conclusão.
+6. **Protótipo e produção no mesmo diretório.** O estável importa o experimental, e o experimental nunca mais pode ser removido.
+7. **Versionar o artefato gerado e editá-lo à mão.** A próxima regeneração apaga a correção, e ninguém descobre antes da entrega.
+8. **Confiar no que a documentação diz do ambiente.** Guia defasado já culpou a toolchain por falha de ambiente e declarou uma contagem de testes que o código não tinha; a investigação termina cedo e no lugar errado.
 
 ## 10. Antes de declarar pronto
 
 1. `git status --porcelain` — vazio, ou cada alteração explicada na ficha.
 2. `sha256sum <dados de entrada>` registrado na ficha e igual ao da execução que produziu o número.
-3. Bootstrap em diretório limpo: `<comando de instalação>` sai com 0 a partir do lock, e `<comando de teste>` roda sem rede depois dele.
-4. `git ls-files | grep -Ei '\.(env|pem|key)$|secret|credential'` sai vazio.
-5. Teste numérico verde, e a mutação de 1e-2 em uma grandeza comparada o deixa vermelho.
-6. `git log --oneline -5 -- <arquivo de referência>` mostra justificativa em toda alteração de valor de referência.
-7. O arquivo de resultados negativos tem uma entrada por caminho abandonado nesta sessão, com data, condições, valor e motivo.
-8. `grep -rn '<pacote-experimental>' <pasta-estável>` sai vazio — nenhum import da pesquisa no caminho de produção.
-9. Nenhum artefato derivado versionado sem o script que o gera ao lado: `git ls-files <pasta-de-saida>` sai vazio.
+3. `sha256sum <binário>` igual ao `sha256` do campo **Binário** da ficha, e o build declarado é o do commit que produziu o número — binário de build anterior parece novo e responde pelo commit errado.
+4. Bootstrap em diretório limpo: `<comando de instalação>` sai com 0 a partir do lock, e `<comando de teste>` roda sem rede depois dele.
+5. `git ls-files | grep -Ei '\.(env|pem|key)$|secret|credential'` sai vazio.
+6. Teste numérico verde, e a mutação com desvio maior que a tolerância declarada, numa grandeza comparada, o deixa vermelho.
+7. `git log -- <arquivo de referência>` mostra, no corpo do commit, a justificativa de toda alteração de valor de referência.
+8. O arquivo de resultados negativos tem uma entrada por caminho abandonado nesta sessão, com data, condições, valor e motivo.
+9. `grep -rn '<pacote-experimental>' <pasta-estável>` sai vazio — nenhum import da pesquisa no caminho de produção.
+10. Nenhum artefato derivado versionado sem o script que o gera ao lado: `git ls-files <pasta-de-saida>` sai vazio.
 
 > Skill irmã: `validacao-de-simulador-fisico` para o critério de tolerância e a prova de que o modelo está certo; `medicao-gpu-com-evidencia` quando o número for de desempenho. Divergência que não se resolve na sessão vira item de `backlog-tecnico`, não observação solta no relatório.

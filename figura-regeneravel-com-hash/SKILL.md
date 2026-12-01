@@ -23,6 +23,7 @@ Figura gerada por script parece o artefato mais reprodutível que existe: mesmo 
 - O script gerador e um comando de geração que já funcionou — se o comando não existe, escreva-o antes de qualquer outra coisa.
 - O **arquivo versionado** com hash, bytes, dimensão e `dpi` registrados; sem baseline não há como distinguir queda de estado inicial.
 - O interpretador do projeto com a biblioteca de plot já instalada. Confirme com `--version` e import; **não** instale nada para "resolver" enquanto não souber qual interpretador é o certo.
+- `Pillow` instalado nesse mesmo interpretador — o portão lê dimensão e metadados com `Image.open`. `compare` (ImageMagick) é opcional, só para o teste de pixel.
 - Um diretório gravável para cache e para os candidatos (`MPLCONFIGDIR`, saída temporária).
 - Se faltar o baseline, crie-o na primeira execução a partir do arquivo que está no repositório — não a partir de uma geração nova.
 
@@ -33,15 +34,16 @@ Figura gerada por script parece o artefato mais reprodutível que existe: mesmo 
 - **Backend headless explícito:** `MPLBACKEND=Agg`. Em máquina sem display o padrão já é Agg, mas exportar evita o pior caso — máquina com display escolhe backend interativo e o resultado passa a depender de quem está logado.
 - **Cache/configuração em diretório gravável:** `MPLCONFIGDIR=<dir de trabalho>`. Cache em `$HOME` dentro de ambiente com sistema de arquivos somente leitura falha com cara de permissão negada e a mensagem não aponta o cache.
 - **Destino explícito, nunca o diretório corrente implícito.** Gravar em `cwd` cria um segundo "oficial" com nome diferente do versionado.
+- **Para o portão da seção 8, o gerador recebe o destino por `--saida <caminho>`.** O portão gera dois candidatos em diretório temporário sem tocar no versionado; gerador que só grava no caminho fixo obriga a sobrescrever o baseline — o anti-padrão 2.
 - **Nenhum erro de geração pode sair com 0.** Arquivo ausente, diretório inexistente, biblioteca faltando: mensagem e código diferente de zero. Sem isso, "gerou" e "falhou" ficam idênticos.
 
 ## 4. Tudo que entra no pixel
 
-- **Dimensão e `dpi` são um número só, declarado em um lugar.** Fixe `figsize` × `dpi` e derive a resolução esperada (`largura_px = figsize[0] * dpi`). No caso de origem o artefato era 1350×1350 a 150 dpi e o documento prometia 200 — a figura "nova" saiu 1800×1800 e ninguém ligou a mudança ao dpi.
+- **Dimensão e `dpi` são um número só, declarado em um lugar.** Fixe `figsize` × `dpi` e derive a resolução esperada (`largura_px = figsize[0] * dpi`). No caso de origem o dpi do artefato divergia do que o documento prometia — a figura "nova" saiu maior e ninguém ligou o tamanho à mudança de dpi.
 - **`bbox_inches='tight'` é fonte de variação:** o recorte depende da extensão do texto renderizado, que depende da fonte. Ou não use, ou fixe `pad_inches` e trate a dimensão como parte do baseline.
 - **Seed explícito no ponto que consome aleatoriedade** — jitter, amostragem, layout dirigido por força. Seed global definida em outro arquivo não protege esta figura: passe o gerador (`RandomState(seed)`, `default_rng(seed)`) para quem desenha.
 - **`PYTHONHASHSEED` fixo** quando a ordem de iteração de `set`/`dict` decide ordem de camadas, cores ou categorias.
-- **Locale fixo, de preferência `LC_ALL=C.UTF-8`.** Separador decimal e de milhar mudam o texto dos ticks, e texto diferente é pixel diferente.
+- **Locale fixo, de preferência `LC_ALL=C.UTF-8`.** A biblioteca de plot só aplica locale ao texto dos ticks com `axes.formatter.use_locale=True` (ou em ticks de data, via `strftime`); sem a opção, vale o formato embutido e o locale da máquina não entra. Ligada, separador decimal e de milhar mudam os ticks — e texto diferente é pixel diferente.
 - **Fonte declarada e disponível.** Fonte ausente cai em fallback silencioso; glifo faltando vira caixa vazia sem erro. Confira a família resolvida e trate warning de glifo como falha.
 - **`rcParams` no script** (`figure.dpi`, `savefig.dpi`, `font.size`, `axes.grid`): o arquivo de configuração do usuário entra no render e o artefato deixa de ser do repositório.
 - **Comprimento dos arrays de dados igual entre si.** Rótulos, série A e série B com tamanhos diferentes não levantam erro — desenham polígono fechado no lugar errado. Um eixo novo atualiza os três.
@@ -59,7 +61,7 @@ Figura gerada por script parece o artefato mais reprodutível que existe: mesmo 
 - **Teste 1, identidade: `sha256sum` do candidato contra o do versionado.** Diferente manda investigar; igual prova que o pipeline reproduz *aquele* arquivo, e nada além disso.
 - **Teste 2, tamanho e dimensão: `stat -c %s` e o cabeçalho** (`file <png>` ou `Image.open(...).size`/`.info['dpi']`) contra o baseline. Dimensão diferente derruba o hash por motivo burro (dpi, bbox) e é o primeiro suspeito.
 - **Teste 3, pixel: quando o hash mudou e não se sabe se foi metadado.** Compare as duas imagens (`compare -metric AE a.png b.png null:` ou diferença via Pillow) e leia `info` dos dois lados. Pixel idêntico + hash diferente = metadado ou versão de biblioteca; pixel diferente = parâmetro ou conteúdo.
-- **Grave e confira no mesmo comando** quando o destino for temporário: o diretório pode ser limpo entre chamadas, e o `sha256sum` seguinte mede um arquivo antigo sem avisar.
+- **Apague o candidato antes de gerar, exija arquivo não vazio depois e confira no mesmo comando** quando o destino for temporário: o diretório pode ser limpo entre chamadas, e tanto o arquivo que sumiu quanto o candidato obsoleto deixado no mesmo caminho fazem o `sha256sum` medir bytes que o gerador não escreveu.
 - **Portão aprovado exige os três juntos:** duas execuções idênticas, hash igual e dimensão igual. Um deles sozinho não é prova.
 
 ## 7. Inspeção visual — o que o hash não valida
@@ -77,9 +79,9 @@ Figura gerada por script parece o artefato mais reprodutível que existe: mesmo 
 ## Ficha — <figura> · atualizada em AAAA-MM-DD
 - Gerado por: <gerador> + <interpretador> <X.Y.Z>
 - Instalações que entram no pixel: <lib de plot> <A.B.C> · <lib numérica> <A.B.C> · <lib de imagem> <A.B.C>
-- Parâmetros: figsize=<w,h> · dpi=<N> · <LARGURA>x<ALTURA> px · bbox=<tight|none> · fonte=<família> · seed=<N>
+- Parâmetros: figsize=<w,h> · dpi=<N> · <LARGURA>x<ALTURA> px · bbox=<tight|none> · fonte=<família> · seed=<N> · use_locale=<True|False>
 - Binário: sha256=<...> · <N> bytes · PNG <bits> RGBA · dpi embutido=<N>
-- Comando: <comando completo, copiável, com MPLBACKEND, MPLCONFIGDIR, LC_ALL, PYTHONHASHSEED>
+- Comando: <comando completo e copiável — MPLBACKEND, MPLCONFIGDIR, LC_ALL, PYTHONHASHSEED, --saida>
 - Inspeção visual: AAAA-MM-DD · <N> eixos · <o que foi conferido>
 ```
 
@@ -89,22 +91,28 @@ Figura gerada por script parece o artefato mais reprodutível que existe: mesmo 
 set -euo pipefail
 ART="<figura>.png"; SCRIPT="<gerador>.py"; PY="<interpretador do projeto>"
 CACHE="<dir de cache gravável>"; A="${TMPDIR:-/tmp}/cand_a.png"; B="${TMPDIR:-/tmp}/cand_b.png"
-EXP_SHA="<sha256 versionado>"; EXP_DIM="<LARGURAxALTURA>"   # ambos da ficha (seção 8)
+EXP_SHA="<sha256 versionado>"; EXP_DIM="<LARGURAxALTURA>"; EXP_BYTES="<N>"  # da ficha (seção 8)
 
-gerar() {   # $1 = destino; fixa backend, cache, locale, seed e dpi num lugar só
+gerar() {   # $1 = destino; dpi, fonte, seed e rcParams ficam no script e na ficha
   MPLBACKEND=Agg MPLCONFIGDIR="$CACHE" LC_ALL=C.UTF-8 PYTHONHASHSEED=0 \
-    "$PY" "$SCRIPT" --saida "$1" --dpi 150
+    "$PY" "$SCRIPT" --saida "$1"
 }
 sha_of()  { sha256sum "$1" | cut -d' ' -f1; }
-dim_of()  { "$PY" -c "from PIL import Image,sys;i=Image.open(sys.argv[1]);print(f'{i.width}x{i.height}')" "$1"; }
-info_of() { "$PY" -c "from PIL import Image,sys;print(Image.open(sys.argv[1]).info)" "$1"; }
+bytes_of(){ stat -c %s "$1"; }
+dim_of()  { "$PY" -c "import sys; from PIL import Image; i=Image.open(sys.argv[1]); print(f'{i.width}x{i.height}')" "$1"; }
+info_of() { "$PY" -c "import sys; from PIL import Image; print(Image.open(sys.argv[1]).info)" "$1"; }
 
+rm -f "$A" "$B"   # candidato de execução anterior no mesmo caminho faria o portão medir arquivo velho
 gerar "$A"; gerar "$B"
+for f in "$A" "$B"; do   # gerador que sai 0 sem gravar não pode render "reproduz"
+  [ -s "$f" ] || { echo "GERAÇÃO NÃO GRAVOU: $f ausente ou vazio — suspeite de show() sem savefig" >&2; exit 5; }
+done
 [ "$(sha_of "$A")" = "$(sha_of "$B")" ] || { echo "NÃO DETERMINÍSTICO: duas gerações divergem" >&2; exit 2; }
 
-DIM="$(dim_of "$A")"; SHA="$(sha_of "$A")"
-echo "dim=$DIM (esperado $EXP_DIM)  sha=$SHA"
+DIM="$(dim_of "$A")"; SHA="$(sha_of "$A")"; BYTES="$(bytes_of "$A")"
+echo "dim=$DIM (esperado $EXP_DIM)  bytes=$BYTES  sha=$SHA"
 [ "$DIM" = "$EXP_DIM" ] || { echo "DIMENSÃO DIVERGENTE: suspeite de dpi/bbox" >&2; exit 3; }
+[ "$BYTES" = "$EXP_BYTES" ] || echo "AVISO: bytes diferem da ficha — suspeite de metadado antes dos dados" >&2
 if [ "$SHA" != "$EXP_SHA" ]; then
   echo "HASH DIVERGENTE — compare pixel e leia os metadados antes de sobrescrever" >&2
   info_of "$A"; info_of "$ART"; exit 4

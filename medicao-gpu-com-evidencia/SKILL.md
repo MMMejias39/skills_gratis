@@ -40,7 +40,7 @@ Estas regras vêm de sessões de medição de desempenho e energia em kernels de
 - **Construa a ferramenta antes de elevar privilégio.** A elevação serve só para o comando de fixação; binário gerado com privilégio muda dono e permissões e contamina o próximo passo da medição.
 - **A fixação pode não ser suportada.** Limite de potência recusado em notebook é comum; nesse caso declare o clock como **não controlado** e trate a dispersão como parte do resultado.
 - **Sinal que mata o processo pode deixar a trava.** A sessão seguinte mede com clock preso sem saber e compara contra um número de clock livre. Registre o comando de soltura e leia o estado antes de cada bloco.
-- **Ordem fixa e resfriamento.** Medir GPU depois de outra carga quente infla o consumo até 3×; fixe a ordem (base, variante, base), o intervalo e a temperatura no início de cada repetição.
+- **Ordem fixa e resfriamento.** Medir GPU depois de outra carga quente infla o **tempo** até 3×; com o clock derrubado o joule não acompanha o tempo, então a grandeza que se move é tempo — fixe a ordem (base, variante, base), o intervalo e a temperatura no início de cada repetição.
 - **Cabeçalho guarda o estado:** versão do driver, limite de potência, clock observado, temperatura e horário.
 
 ## 5. Energia — janela, integração e custo marginal
@@ -58,11 +58,12 @@ Estas regras vêm de sessões de medição de desempenho e energia em kernels de
 - **Repita N ≥ 5 e reporte mediana com dispersão** (desvio, IQR ou min–max). Efeito menor que a dispersão não existe e não recebe crédito.
 - **Teste A/A é obrigatório.** Rode a mesma configuração duas vezes: a diferença apurada é o piso de ruído. Se o "ganho" for da ordem do A/A, não há ganho.
 - **Efeito abaixo de ~20% não sai de cronômetro de parede.** Para esse tamanho, use timestamp na própria GPU ou aumente a carga até o efeito crescer.
-- **Overhead do host distorce eficiência.** Framework pode passar ~30% do tempo com a GPU ociosa; GFLOP/J alto então significa "faz pouco". Meça o overhead e subtraia, ou amortize com carga maior.
+- **Overhead do host distorce eficiência.** Framework pode passar ~30% do tempo com a GPU ociosa; energia por operação (J/operação) alta então significa "faz pouco" — a convenção é sempre **menor é melhor**, a mesma do template. Meça o overhead e subtraia, ou amortize com carga maior.
 
 ## 7. Testes negativos e validade
 
 - **Controle positivo:** uma configuração sabidamente pior (execução em CPU, clock rebaixado) precisa aparecer como pior. Se não aparecer, o arranjo não detecta efeito e nenhum resultado dele vale.
+- **Registre a expectativa antes de abrir o cronômetro.** A predição sai do modelo de custo — escalonamento ideal do tamanho da carga, extrapolação dos dois tamanhos medidos na §5 ou limite conhecido do recurso — e fica datada na ficha; expectativa escrita depois do número não é predição, é ajuste.
 - **Valide a saída antes de cronometrar.** Caminho não suportado pela API pode devolver zeros e render "speedup" recorde — já foi a origem de resultado perfeito e incorreto. Compare o resultado com uma referência numérica e declare a tolerância.
 - **Velocidade impossível é bug de correção**, não descoberta: trate como falha até provar o contrário.
 - **Um teste que não deveria diferir e diferiu** aponta para estado do dispositivo, cache ou ordem de execução — investigue antes de reportar o outro resultado.
@@ -87,7 +88,7 @@ Estas regras vêm de sessões de medição de desempenho e energia em kernels de
 
 - **A/A:** <Δ entre duas execuções idênticas> → piso de ruído.
 - **Controle positivo:** <config pior conhecida> mediu <valor>.
-- **Previsto × medido:** <expectativa> → <medido>; desvio explicado por <...>.
+- **Previsto × medido:** <expectativa registrada em data/hora> → <medido>; desvio explicado por <...>.
 - **Derrotas na mesma tabela:** <variante que perdeu em joule>.
 - **Não verificado:** <o que ficou fora>.
 ```
@@ -100,7 +101,7 @@ Estas regras vêm de sessões de medição de desempenho e energia em kernels de
 4. **Integrar potência numa janela menor que o refresh do sensor.** Amostra o pico e infla o joule, ou pega zero e joga a medição fora.
 5. **Medir uma vez e chamar de resultado.** Sem repetição não há como separar efeito de ruído; ruído recebe crédito.
 6. **Publicar só o vencedor.** Derrota e resultado negativo ficam fora; a equipe seguinte repete o caminho que já falhou.
-7. **Medir fora de ordem, GPU depois de CPU.** O estado térmico herdado infla o consumo até 3×.
+7. **Medir fora de ordem, GPU depois de CPU.** O estado térmico herdado infla o tempo até 3× — e, com o clock derrubado, joule não acompanha tempo.
 8. **Estimar joule pelo TDP.** Número plausível, falso, e impossível de auditar depois.
 
 ## 10. Antes de declarar pronto
@@ -111,8 +112,9 @@ Estas regras vêm de sessões de medição de desempenho e energia em kernels de
 4. Janela de energia ≥ 5× o refresh do sensor e nenhuma amostra zero no cálculo.
 5. Teste A/A registrado, com Δ menor que o efeito declarado.
 6. Controle positivo mediu pior; sem isso, o arranjo é inválido.
-7. Tabela com base, variante, Δ%, dispersão, joule e derrotas; nenhum número de outra sessão usado como base.
-8. Saída validada contra referência numérica, com tolerância declarada, antes do tempo.
-9. O que não foi medido está escrito como "não medido"; nenhum joule estimado por TDP.
+7. Expectativa datada, registrada antes da medição, comparada com o medido e desvio explicado.
+8. Tabela com base, variante, Δ%, dispersão, joule e derrotas; nenhum número de outra sessão usado como base.
+9. Saída validada contra referência numérica, com tolerância declarada, antes do tempo.
+10. O que não foi medido está escrito como "não medido"; nenhum joule estimado por TDP.
 
-> Skill irmã: `readme-de-ferramenta` — quando esses números vão para o README de uma ferramenta, o formato de publicação (unidades, ressalvas, limitações) está lá. Para transformar um resultado negativo em item de trabalho, use `backlog-tecnico`.
+> Skill irmã: `readme-de-ferramenta` — quando esses números vão para o README de uma ferramenta, a estrutura de publicação e a seção de **limitações explícitas** estão lá; a unidade e as ressalvas de cada número continuam sendo regra desta skill. Para transformar um resultado negativo em item de trabalho, use `backlog-tecnico`.
