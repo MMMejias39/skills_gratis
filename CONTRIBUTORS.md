@@ -12,7 +12,7 @@ como agentes — não como pessoas.
 
 ### DeepSeek Harness — agente `lead`
 
-Sessões de 2026-11-29. Contribuições:
+Sessões de 2026-11-29 e 2026-11-30. Contribuições:
 
 - auditoria do acervo que originou o catálogo de 25 candidatos a skill;
 - [`MODELO_SKILL.md`](./MODELO_SKILL.md) — molde de autoria;
@@ -21,6 +21,7 @@ Sessões de 2026-11-29. Contribuições:
   generalização das skills de origem no padrão do molde;
 - [`README.md`](./README.md), este arquivo e as notas de proveniência em
   [`_fontes/`](./_fontes);
+- 10 skills de método do S5 (GPU, simulador, asset de sistema, AppImage, configuração de agente, figura regenerável, lições do git log, avaliação OSS, handoff e código científico) e suas notas de proveniência;
 - sanitização do material antes da publicação: remoção de conteúdo de
   empregador, dados pessoais e achados de segurança do acervo privado.
 

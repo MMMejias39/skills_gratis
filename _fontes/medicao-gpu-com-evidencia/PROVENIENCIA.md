@@ -1,0 +1,8 @@
+# Proveniência — `medicao-gpu-com-evidencia`
+
+- **Origem:** rotina de medição de desempenho e energia de kernels de GPU (computação numérica sobre Vulkan, sem CUDA) documentada ao longo de sessões de pesquisa num projeto privado de pesquisa e desenvolvimento. As regras nasceram de números publicados que não se sustentaram: adaptador diferente do pretendido, clock dinâmico, janela de energia menor que o refresh do sensor e overhead do runtime.
+- **Natureza da fonte:** três documentos de operação e um de armadilhas, com tabelas de resultados, comandos de bancada e casos de falha já registrados; nenhum deles é público.
+- **Generalizada em:** 2026-11-30.
+- **O que foi retirado na generalização:** nome do projeto e de suas crates, nome e modelo do hardware de origem, caminhos de arquivo, hashes de commit, números de teste, contagens de benchmark, comandos de exemplos internos e qualquer dado de máquina específica. Produtos de uso geral (Linux, Vulkan, GPU, driver) permanecem apenas como contexto técnico.
+- **O que foi acrescentado aqui:** as seções "Use quando / Não use quando" e "Entradas / pré-requisitos"; o teste A/A e o controle positivo como procedimento explícito; a regra de não estimar joule por TDP; a integração de energia como grandeza separada da potência instantânea; a exigência de validar a saída antes de cronometrar; e a ficha de medição como template preenchível.
+- **Risco de desatualização:** médio. O núcleo (confirmar o adaptador, prender o clock, janela de integração, A/A, controle positivo, registro) não depende de versão. A sintaxe de sensores e de fixação de clock varia por driver e backend — `nvidia-smi`, contadores RAPL, `powercap` e alternativas — e precisa ser reconferida na máquina em uso.

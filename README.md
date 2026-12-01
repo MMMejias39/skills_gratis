@@ -3,7 +3,7 @@
 Skills gratuitas e de uso livre para agentes de código — extraídas de projetos
 reais, generalizadas para funcionar em qualquer repositório.
 
-**13 skills** · licença MIT · em construção ativa
+**23 skills** · licença MIT · em construção ativa
 
 ---
 
@@ -26,6 +26,26 @@ Se você está…
 | vai publicar uma ferramenta própria e não quer responder sempre a mesma pergunta | [`readme-de-ferramenta`](./readme-de-ferramenta/SKILL.md) |
 | vai desenhar vários agentes que decidem algo com consequência real | [`orquestracao-multiagente-com-evidencia`](./orquestracao-multiagente-com-evidencia/SKILL.md) |
 | vai liberar espaço no disco e não quer apagar a única cópia de algo | [`auditoria-limpeza-disco`](./auditoria-limpeza-disco/SKILL.md) |
+| [`medicao-gpu-com-evidencia`](./medicao-gpu-com-evidencia/SKILL.md) | você vai medir desempenho/energia em GPU e o número precisa se sustentar | descoberta do adaptador, clock travado, joules, baseline, repetição e registro de incerteza |
+| [`validacao-de-simulador-fisico`](./validacao-de-simulador-fisico/SKILL.md) | você vai declarar validado um simulador físico/termodinâmico | cenário-gabarito, tolerância declarada, invariantes, paridade entre implementações e regressão |
+| [`asset-de-sistema-com-reversao`](./asset-de-sistema-com-reversao/SKILL.md) | você vai substituir um asset do sistema (som, tema, fonte) | backup datado, hash antes/depois, autostart, prova sem logout e reversão |
+| [`launcher-appimage-linux`](./launcher-appimage-linux/SKILL.md) | você vai distribuir ou depurar um AppImage no Linux | extração idempotente, libs, locale, GLX híbrido, exec e diagnóstico de falha silenciosa |
+| [`configuracao-de-agente-com-falha-fechada`](./configuracao-de-agente-com-falha-fechada/SKILL.md) | você vai configurar um framework de agente para outra pessoa rodar | validação no import, schema obrigatório, sandbox, allowlist de tools e segredos |
+| [`figura-regeneravel-com-hash`](./figura-regeneravel-com-hash/SKILL.md) | você vai regerar figura/plot que entra em documento ou entrega | backend headless, seed, dpi, hash do binário e inspeção visual |
+| [`licoes-aprendidas-do-git-log`](./licoes-aprendidas-do-git-log/SKILL.md) | você vai reconstruir decisões e lições a partir do histórico | leitura de commits/diffs/tags, separação observação × inferência e registro datado |
+| [`avaliacao-oss-antes-de-construir`](./avaliacao-oss-antes-de-construir/SKILL.md) | você vai adotar dependência open source ou construir por cima | licença, manutenção, superfície de integração, custo de fork, supply chain e decisão registrada |
+| [`handoff-de-projeto`](./handoff-de-projeto/SKILL.md) | você vai passar um projeto para outra pessoa ou outro agente | pacote de sete blocos: estado medido, decisões, pendências, armadilhas, comandos e critério de retomada |
+| [`manutencao-codigo-cientifico`](./manutencao-codigo-cientifico/SKILL.md) | você vai manter código de pesquisa que precisa reproduzir resultados | ambiente travado, dados versionados, testes numéricos com tolerância e resultados negativos |
+| vai medir desempenho ou energia em GPU e o número precisa se sustentar | [`medicao-gpu-com-evidencia`](./medicao-gpu-com-evidencia/SKILL.md) |
+| vai declarar validado um simulador físico ou termodinâmico | [`validacao-de-simulador-fisico`](./validacao-de-simulador-fisico/SKILL.md) |
+| vai substituir som, tema ou fonte do sistema e precisa poder reverter | [`asset-de-sistema-com-reversao`](./asset-de-sistema-com-reversao/SKILL.md) |
+| vai distribuir ou depurar um AppImage no Linux | [`launcher-appimage-linux`](./launcher-appimage-linux/SKILL.md) |
+| vai configurar um framework de agente para outra pessoa rodar | [`configuracao-de-agente-com-falha-fechada`](./configuracao-de-agente-com-falha-fechada/SKILL.md) |
+| vai regerar uma figura que entra em documento ou entrega | [`figura-regeneravel-com-hash`](./figura-regeneravel-com-hash/SKILL.md) |
+| vai reconstruir decisões e lições a partir do histórico git | [`licoes-aprendidas-do-git-log`](./licoes-aprendidas-do-git-log/SKILL.md) |
+| vai adotar uma dependência open source ou construir por cima dela | [`avaliacao-oss-antes-de-construir`](./avaliacao-oss-antes-de-construir/SKILL.md) |
+| vai passar um projeto para outra pessoa ou outro agente | [`handoff-de-projeto`](./handoff-de-projeto/SKILL.md) |
+| vai manter código de pesquisa que precisa reproduzir resultados | [`manutencao-codigo-cientifico`](./manutencao-codigo-cientifico/SKILL.md) |
 
 ## O que é uma skill aqui
 
@@ -109,19 +129,7 @@ O molde completo, com os onze itens, está em
 
 ```
 skills_gratis/
-├── redacao-tecnica/SKILL.md
-├── backlog-tecnico/SKILL.md
-├── qa-compilacao-latex/SKILL.md
-├── calibracao-revisor-externo/SKILL.md
-├── adr-ptbr/SKILL.md
-├── norma-processo-com-evidencia/SKILL.md
-├── briefing-de-agente/SKILL.md
-├── citacao-normas-tecnicas/SKILL.md
-├── sessao-autonoma-com-guardrails/SKILL.md
-├── registro-de-execucao/SKILL.md
-├── readme-de-ferramenta/SKILL.md
-├── orquestracao-multiagente-com-evidencia/SKILL.md
-├── auditoria-limpeza-disco/SKILL.md
+├── <nome-da-skill>/SKILL.md          # uma pasta por skill pública
 ├── MODELO_SKILL.md                    # como escrever uma skill
 ├── RELATORIO_MODELOS_PARA_SKILLS.md   # catálogo de 25 candidatos
 ├── _fontes/                           # proveniência de cada skill
@@ -146,6 +154,7 @@ de cada um no [relatório de auditoria](./RELATORIO_MODELOS_PARA_SKILLS.md).
 | S2 | `adr-ptbr`, `norma-processo-com-evidencia`, `briefing-de-agente`, `citacao-normas-tecnicas` | **publicado** |
 | S3 | `sessao-autonoma-com-guardrails`, `registro-de-execucao`, `readme-de-ferramenta` | **publicado** |
 | S4 | `orquestracao-multiagente-com-evidencia`, `auditoria-limpeza-disco` | **publicado** |
+| S5 | `medicao-gpu-com-evidencia`, `validacao-de-simulador-fisico`, `asset-de-sistema-com-reversao`, `launcher-appimage-linux`, `configuracao-de-agente-com-falha-fechada`, `figura-regeneravel-com-hash`, `licoes-aprendidas-do-git-log`, `avaliacao-oss-antes-de-construir`, `handoff-de-projeto`, `manutencao-codigo-cientifico` | **publicado** |
 
 ## Origem
 
