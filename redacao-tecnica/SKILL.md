@@ -5,13 +5,15 @@ description: Convenções de redação técnica para documento LaTeX longo e num
 
 # Redação técnica em documento LaTeX longo e numerado
 
-Revisado em: 2026-11-30
+Revisado em: 2026-12-01
 
 Regras extraídas de defeitos reais em documentos técnicos extensos (livro,
 relatório, manual, tese) pensados para **consulta por partes**: cada item existe
 porque a falha já apareceu em versão publicada, não porque é elegante.
 
 **Escopo negativo:** cobre prosa, equação, figura, tabela, estrutura e exercício.
+A Seção 11 é a exceção deliberada: vale para qualquer artefato renderizado —
+PDF, apresentação, página — porque o defeito que ela descreve independe do formato.
 Compilação, log e render do PDF estão em `qa-compilacao-latex` (carregue junto
 antes de declarar pronto); priorização de correção, em `backlog-tecnico`; escopo
 e emenda de norma citada, em `citacao-normas-tecnicas`.
@@ -169,5 +171,42 @@ determine <pedido>, em <unidade>. \emph{Resolução.} <conta>; portanto <respost
 6. Contas refeitas à mão; resposta na unidade pedida; símbolo definido antes.
 7. Nenhuma referência nova sem fonte real (DOI, editora, norma); chave validada verbatim.
 8. Compilação, log, overfull, render e aspas retas: checklist de `qa-compilacao-latex`.
+9. Seção 11: verificação exaustiva do artefato final, com zero achados — não a do fonte, não por amostra.
+
+## 11. Verificação exaustiva do artefato final
+
+Regras derivadas de defeitos que passaram por compilação limpa, por checklist
+cumprido e por inspeção parcial, e chegaram ao leitor assim mesmo.
+
+- **Verifique o artefato que será entregue, não a fonte que o gerou.** Auditar
+  o `.tex` não audita o PDF; auditar o HTML de origem não audita o `.pptx`
+  exportado. O renderizador de entrega aplica métricas próprias — posição da
+  primeira linha de base, quebra de linha, substituição de fonte — e é nele que
+  o defeito aparece. Meça a geometria **final**: se houver transformação entre
+  fonte e entrega, reproduza-a na medição.
+- **Exaustivo, nunca por amostra.** Inspecionar algumas páginas e concluir que
+  as demais seguem o padrão é como o defeito sobrevive: cada página tem
+  conteúdo próprio e falha por motivo próprio. Renderize e olhe **todas**.
+- **Itere até zero.** Um achado corrigido com outros pendentes não é entrega.
+  Cada correção pode introduzir outra — correção de posição desloca tudo,
+  encurtar título muda a quebra —, então **reaudite por inteiro depois de cada
+  rodada**, não só o que foi tocado.
+- **Automatize o que é geométrico.** Sobreposição de caixas, texto maior que a
+  própria caixa, invasão de margem e estouro de página são verificáveis por
+  programa a partir das coordenadas e da largura real do texto. O olho erra e
+  cansa; o teste não. Reserve a inspeção visual para o que ele não pega:
+  hierarquia, ritmo, legibilidade.
+- **Confira a fidelidade do texto, não só a geometria.** Compare o texto
+  reconstruído no artefato com o da fonte, normalizando espaço e caixa. É assim
+  que se pega marcação perdida na conversão — a quebra de linha que sumiu e
+  colou duas frases é invisível para qualquer checagem de layout.
+- **Subconjunto de fonte perde caractere sem avisar.** Fonte incorporada ou
+  subsetada que não cobre todo o texto rende `▯` no lugar do glifo, sem erro de
+  compilação. Sinal de menos (U+2212), travessão, símbolos e setas costumam
+  ficar fora da faixa latina. Confira a cobertura contra o texto real.
+- **Fonte do sistema desatualizada falseia o render.** Ao prever o resultado
+  por um renderizador substituto, garanta que ele usa a **mesma versão** da
+  fonte do artefato. Regenerar a fonte e não atualizar a instalada produz
+  diagnóstico de um defeito que já não existe — ou esconde um que existe.
 
 **Fronteira de permissão:** nenhum commit sem pedido explícito — consentimento de sessão anterior não vale.
