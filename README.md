@@ -3,7 +3,7 @@
 Skills gratuitas e de uso livre para agentes de código — extraídas de projetos
 reais, generalizadas para funcionar em qualquer repositório.
 
-**30 skills** · licença MIT · em construção ativa
+**31 skills** · licença MIT · em construção ativa
 
 ---
 
@@ -14,6 +14,7 @@ Se você está…
 | Situação | Skill |
 |---|---|
 | escrevendo ou revisando prosa, equação, figura ou referência num documento LaTeX longo | [`redacao-tecnica`](./redacao-tecnica/SKILL.md) |
+| escrevendo um exercício resolvido, exemplo numérico ou estudo de caso num capítulo técnico | [`exercicios-resolvidos`](./exercicios-resolvidos/SKILL.md) |
 | a um passo de declarar pronto um `.tex` ou de entregar um PDF a alguém | [`qa-compilacao-latex`](./qa-compilacao-latex/SKILL.md) |
 | com um backlog que não anda, não fecha ou acumula status congelado | [`backlog-tecnico`](./backlog-tecnico/SKILL.md) |
 | diante de um parecer de revisor externo e prestes a implementar o que ele pediu | [`calibracao-revisor-externo`](./calibracao-revisor-externo/SKILL.md) |
@@ -59,8 +60,9 @@ agentes que leem `SKILL.md` — não há nada específico de um host aqui.
 
 | Skill | Carrega quando… | Entrega |
 |---|---|---|
-| [`redacao-tecnica`](./redacao-tecnica/SKILL.md) | você escreve ou revisa prosa e equacionamento num documento LaTeX longo e numerado (livro, relatório, manual, tese) | convenções de numeração e citação de equações, figuras e tabelas, aspas, estrutura de capítulo, veracidade de referências e critérios de exercício |
-| [`qa-compilacao-latex`](./qa-compilacao-latex/SKILL.md) | você vai declarar pronta uma mudança em `.tex` ou entregar um PDF gerado por LaTeX | checklist de compilação, baseline de overfull, inspeção visual das páginas alteradas com `pdftoppm` e auditoria do PDF como artefato (texto extraído, metadados, outline) |
+| [`redacao-tecnica`](./redacao-tecnica/SKILL.md) | você escreve ou revisa prosa e equacionamento num documento LaTeX longo e numerado (livro, relatório, manual, tese) | convenções de numeração e citação de equações, figuras e tabelas, aspas, estrutura de capítulo e veracidade de referências |
+| [`exercicios-resolvidos`](./exercicios-resolvidos/SKILL.md) | você vai escrever ou revisar exercício resolvido, exemplo numérico ou estudo de caso num capítulo | bloco de exercício com dados, unidade e conclusão, fechamento pergunta↔resposta, seis anti-padrões e checklist de conferência |
+| [`qa-compilacao-latex`](./qa-compilacao-latex/SKILL.md) | você vai declarar pronta uma mudança em `.tex` ou entregar um PDF gerado por LaTeX | checklist de compilação, baseline de overfull, inspeção visual das páginas alteradas com `pdftoppm` e auditoria do PDF como artefato (texto extraído, metadados, outline) — mais a verificação exaustiva do artefato entregue, em qualquer formato |
 | [`backlog-tecnico`](./backlog-tecnico/SKILL.md) | você vai escrever, revisar ou fechar item de backlog em projeto técnico, de código ou de redação | template de item com par **Gap × Verificação**, critério de prioridade, anti-padrões e rotina de fim de sessão |
 | [`calibracao-revisor-externo`](./calibracao-revisor-externo/SKILL.md) | chega um relatório de revisão (outra IA, colega, linter) e você está a um passo de implementar o que ele pediu | quatro padrões de erro de revisor, verificação da causa na fonte primária, medição da extensão real e livro de calibração por fonte |
 | [`adr-ptbr`](./adr-ptbr/SKILL.md) | você vai registrar, substituir ou contestar uma decisão de arquitetura | template de seis seções, regras de numeração e supersessão, os cinco campos que impedem a ADR de virar ata e checklist de qualidade |
@@ -177,6 +179,7 @@ de cada um no [relatório de auditoria](./RELATORIO_MODELOS_PARA_SKILLS.md).
 | S3 | `sessao-autonoma-com-guardrails`, `registro-de-execucao`, `readme-de-ferramenta` | **publicado** |
 | S4 | `orquestracao-multiagente-com-evidencia`, `auditoria-limpeza-disco` | **publicado** |
 | S5 | `medicao-gpu-com-evidencia`, `validacao-de-simulador-fisico`, `asset-de-sistema-com-reversao`, `launcher-appimage-linux`, `configuracao-de-agente-com-falha-fechada`, `figura-regeneravel-com-hash`, `licoes-aprendidas-do-git-log`, `avaliacao-oss-antes-de-construir`, `handoff-de-projeto`, `manutencao-codigo-cientifico` | **publicado** |
+| S7 | `exercicios-resolvidos` (divisão de `redacao-tecnica`; a verificação do artefato entregue passou para `qa-compilacao-latex`) | **publicado** |
 | S6 | `auditoria-de-ia-candidata`, `triagem-de-licenca-para-acervo`, `catalogacao-descentralizada`, `preservacao-3-2-1`, `monitoramento-de-acervo`, `traducao-colaborativa`, `nomenclatura-mnemonica` | **publicado** (fora do catálogo dos 25 — vêm de acervo digital, ver `_fontes/`) |
 
 ## Origem

@@ -1,6 +1,6 @@
 ---
 name: qa-compilacao-latex
-description: Checklist de QA para qualquer documento LaTeX — compilação em passes suficientes, leitura correta do log, baseline de overfull, inspeção visual das páginas alteradas com pdftoppm e auditoria do PDF como artefato (texto extraído, metadados, outline). Carregar ANTES de declarar pronta uma mudança em qualquer arquivo .tex, ou antes de entregar a terceiros um PDF gerado por LaTeX.
+description: Checklist de QA para qualquer documento LaTeX — compilação em passes suficientes, leitura correta do log, baseline de overfull, inspeção visual das páginas alteradas com pdftoppm e auditoria do PDF como artefato (texto extraído, metadados, outline) — mais a verificação exaustiva do artefato entregue, em qualquer formato. Carregar ANTES de declarar pronta uma mudança em qualquer arquivo .tex, ou antes de entregar a terceiros um PDF gerado por LaTeX.
 ---
 
 # QA de compilação LaTeX com inspeção visual
@@ -22,7 +22,7 @@ Estas regras vêm de um projeto de documentação técnica em LaTeX — livro/co
 
 - O `.tex` que compila e um comando de compilação conhecido (`latexmk -pdf` ou `pdflatex`).
 - `pdftoppm` e `pdftotext` (pacote **poppler-utils**); opcional `mutool` ou `pdftk` para o outline.
-- **O baseline do documento.** Se não existe, crie na primeira execução (seções 4 e 9) — sem baseline não há como distinguir regressão de estado inicial.
+- **O baseline do documento.** Se não existe, crie na primeira execução (seções 4 e 10) — sem baseline não há como distinguir regressão de estado inicial.
 
 ## 3. Compilação
 
@@ -30,13 +30,13 @@ Estas regras vêm de um projeto de documentação técnica em LaTeX — livro/co
 - **Critério de pronto:** 0 erros, 0 `Reference ... undefined`, 0 `Label ... multiply defined`. Verifique no log, não na tela.
 - **Se a busca no log não acha o que você vê na tela, suspeite da codificação.** Logs de TeX podem sair em Latin-1, e um `grep` com padrão UTF-8 falha **em silêncio** ao procurar acento — `grep -a` não resolve: `-a` só força o modo texto, o byte do acento continua diferente. Decida a leitura por `file -i <arquivo>.log`: se não indicar `utf-8`, converta com `iconv -f latin1 -t utf8 <arquivo>.log | grep -a <padrão>`; se indicar, use `grep -a <padrão> <arquivo>.log`. Converter um log que já é UTF-8 também dá falso negativo — a conversão segue o `file -i`, não o palpite. Silêncio do grep não é ausência do problema.
 - **Com bibliografia** (`biblatex`/`bibtex`), rode o passe da bibliografia entre as compilações e confira 0 `Citation ... undefined` — sem esse passe, toda `\cite` nova sai indefinida e o log acusa o que não é erro de fonte.
-- **Registre o baseline** no repositório (seção 9). Número redescoberto a cada sessão é número perdido.
+- **Registre o baseline** no repositório (seção 10). Número redescoberto a cada sessão é número perdido.
 
 ## 4. Baseline de overfull/underfull
 
 - **Meça antes de mexer:** quantos overfull hbox existem hoje e qual a pior magnitude (pt). `grep -a "Overfull \\\\hbox" <arquivo>.log`.
 - **Qualquer overfull novo além do baseline é regressão até provado o contrário.** Não é aceitável "só um pouco pior". Cada novo tem causa identificável — texto longo numa célula, palavra sem ponto de hifenização, `\texttt` sem quebra — e deve ser corrigido na hora, não acumulado.
-- **Documente o baseline no projeto** (seção 9), para a próxima sessão comparar sem redescobrir.
+- **Documente o baseline no projeto** (seção 10), para a próxima sessão comparar sem redescobrir.
 
 ## 5. Inspeção visual — a etapa que o log nunca substitui
 
@@ -70,7 +70,46 @@ Rode sobre **o que mudou nesta sessão**, não no arquivo inteiro — varrer tud
 - **Regenerar pelo script e recompilar 3×** sempre que qualquer fonte mudar — contadores de página e referências cruzadas só estabilizam depois dos passes da seção 3.
 - **O outline do artefato combinado é o defeito mais comum:** conferir a árvore de bookmarks (seção 6) faz parte do QA dele, não só o texto.
 
-## 9. Template — baseline do documento
+## 9. Artefato entregue — verificação exaustiva (qualquer formato)
+
+Regras derivadas de defeitos que passaram por compilação limpa, por checklist
+cumprido e por inspeção parcial, e chegaram ao leitor assim mesmo. Valem para o
+que é entregue — PDF, apresentação, página — e não só para o fonte que o gerou.
+
+- **Verifique o artefato que será entregue, não a fonte que o gerou.** Auditar
+  o `.tex` não audita o PDF; auditar o HTML de origem não audita o `.pptx`
+  exportado. O renderizador de entrega aplica métricas próprias — posição da
+  primeira linha de base, quebra de linha, substituição de fonte — e é nele que
+  o defeito aparece. Meça a geometria **final**: se houver transformação entre
+  fonte e entrega, reproduza-a na medição.
+- **Exaustivo, nunca por amostra.** Inspecionar algumas páginas e concluir que
+  as demais seguem o padrão é como o defeito sobrevive: cada página tem
+  conteúdo próprio e falha por motivo próprio. Renderize e olhe **todas**.
+- **Itere até zero.** Um achado corrigido com outros pendentes não é entrega.
+  Cada correção pode introduzir outra — correção de posição desloca tudo,
+  encurtar título muda a quebra —, então **reaudite por inteiro depois de cada
+  rodada**, não só o que foi tocado.
+- **Automatize o que é geométrico.** Sobreposição de caixas, texto maior que a
+  própria caixa, invasão de margem e estouro de página são verificáveis por
+  programa a partir das coordenadas e da largura real do texto. O olho erra e
+  cansa; o teste não. Reserve a inspeção visual para o que ele não pega:
+  hierarquia, ritmo, legibilidade.
+- **Confira a fidelidade do texto, não só a geometria.** Compare o texto
+  reconstruído no artefato com o da fonte, normalizando espaço e caixa. É assim
+  que se pega marcação perdida na conversão — a quebra de linha que sumiu e
+  colou duas frases é invisível para qualquer checagem de layout.
+- **Subconjunto de fonte perde caractere sem avisar.** Fonte incorporada ou
+  subsetada que não cobre todo o texto rende `▯` no lugar do glifo, sem erro de
+  compilação. Sinal de menos (U+2212), travessão, símbolos e setas costumam
+  ficar fora da faixa latina. Confira a cobertura contra o texto real.
+- **Fonte do sistema desatualizada falseia o render.** Ao prever o resultado
+  por um renderizador substituto, garanta que ele usa a **mesma versão** da
+  fonte do artefato. Regenerar a fonte e não atualizar a instalada produz
+  diagnóstico de um defeito que já não existe — ou esconde um que existe.
+
+**Fronteira de permissão:** nenhum commit sem pedido explícito — consentimento de sessão anterior não vale.
+
+## 10. Template — baseline do documento
 
 ```markdown
 ## Baseline de <documento> — atualizado em AAAA-MM-DD
@@ -82,7 +121,7 @@ Rode sobre **o que mudou nesta sessão**, não no arquivo inteiro — varrer tud
 - Artefatos derivados: <script que gera> → <arquivo>
 ```
 
-## 10. Anti-padrões — o que já custou tempo
+## 11. Anti-padrões — o que já custou tempo
 
 1. **Declarar pronto porque o log está limpo.** O defeito da capa passou por todas as versões com log limpo; só aparecia no render.
 2. **Concluir "não há o acento no log" com `grep` puro — ou só com `grep -a`.** `-a` lê os bytes como texto, não converte codificação: log Latin-1 com padrão UTF-8 sai vazio do mesmo jeito. Só `iconv` depois do `file -i` resolve; sem isso o problema está lá e a busca é que não olhou.
@@ -93,7 +132,7 @@ Rode sobre **o que mudou nesta sessão**, não no arquivo inteiro — varrer tud
 7. **Confiar na contagem de bookmarks sem olhar a árvore.** Nível irmão errado conta igual a nível certo.
 8. **Rodar a varredura de regressão no arquivo inteiro.** Ruído esconde o que a sessão introduziu.
 
-## 11. Antes de declarar pronto
+## 12. Antes de declarar pronto
 
 1. `latexmk -pdf` (ou `pdflatex` 3×) — 0 erros, 0 refs indefinidas, 0 labels duplicados, conferido no `.log` com a leitura que o `file -i` indicar: `iconv -f latin1 -t utf8 <arquivo>.log | grep -a <padrão>` se não for UTF-8, `grep -a <padrão> <arquivo>.log` se for.
 2. Rode `grep -aE 'Overfull|Underfull' <arquivo>.log`, compare com o baseline e **liste cada novo com magnitude em pt**.
@@ -102,9 +141,10 @@ Rode sobre **o que mudou nesta sessão**, não no arquivo inteiro — varrer tud
 5. `mutool show <arquivo>.pdf outline` — níveis irmãos corretos, nenhum capítulo pendurado.
 6. Rode os `grep` da seção 7 restritos aos arquivos alterados na sessão (`git diff --name-only -- '*.tex'`), não no repositório inteiro.
 7. Se há artefato derivado: regenerado pelo script e recompilado 3× — o gerado **não** foi editado à mão.
-8. Baseline atualizado no arquivo do projeto (seção 9), com a data.
+8. Baseline atualizado no arquivo do projeto (seção 10), com a data.
+9. Verificação exaustiva do artefato entregue (seção 9): zero achados em **todas** as páginas, reauditada por inteiro depois de cada correção.
 
-## 12. Exemplo aplicado — o template preenchido
+## 13. Exemplo aplicado — o template preenchido
 
 ```markdown
 ## Baseline de manual-de-operacao.tex — atualizado em 2026-11-30
